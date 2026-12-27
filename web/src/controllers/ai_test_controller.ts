@@ -30,6 +30,7 @@ export default class extends Controller<HTMLElement> {
       }
     }
 
+    this.resultTarget.className = "text-sm text-gray-600"
     this.resultTarget.textContent = document.documentElement.lang.startsWith("zh")
       ? "正在连接…"
       : "Connecting…"
@@ -45,16 +46,19 @@ export default class extends Controller<HTMLElement> {
       })
       const data = await rsp.json().catch(() => null)
       if (rsp.ok && data && data.ok) {
+        this.resultTarget.className = "text-sm text-green-700"
         this.resultTarget.textContent = document.documentElement.lang.startsWith("zh")
-          ? "✅ 连接成功"
-          : "✅ Connected"
+          ? "连接成功"
+          : "Connected"
       } else {
         const hint = data && data.key_hint ? ` (key: ${data.key_hint})` : ""
+        this.resultTarget.className = "text-sm text-red-700"
         this.resultTarget.textContent =
-          "❌ " + ((data && data.error) || `HTTP ${rsp.status}`) + hint
+          ((data && data.error) || `HTTP ${rsp.status}`) + hint
       }
     } catch (err) {
-      this.resultTarget.textContent = "❌ " + (err instanceof Error ? err.message : String(err))
+      this.resultTarget.className = "text-sm text-red-700"
+      this.resultTarget.textContent = err instanceof Error ? err.message : String(err)
     }
   }
 }

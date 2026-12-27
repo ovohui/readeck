@@ -223,7 +223,9 @@ func extractPageHandler(data any) {
 		metricCreation.WithLabelValues(b.StateName()).Inc()
 		metricTiming.WithLabelValues(b.StateName()).Observe(time.Since(start).Seconds())
 		metricResources.Observe(float64(resourceCount))
-		runtime.GC()
+		if len(params.Resources) > 0 {
+			runtime.GC()
+		}
 	}()
 
 	b, err = bookmarks.Bookmarks.GetOne(goqu.C("id").Eq(params.BookmarkID))
@@ -352,7 +354,7 @@ func saveBookmark(b *bookmarks.Bookmark, saved *bool, resourceCount *int) extrac
 		b.DocumentType = drop.DocumentType
 		b.Description = utils.NormalizeSpaces(drop.Description)
 		b.Text = utils.NormalizeSpaces(ex.Text)
-		b.WordCount = len(strings.Fields(b.Text))
+		b.WordCount = utils.CountWords(b.Text)
 		b.ReadProgress = 0
 		b.ReadAnchor = ""
 
@@ -516,20 +518,6 @@ func fetchLinksProcessor(b *bookmarks.Bookmark) extract.Processor {
 	}
 }
 
-// sourceLabel returns the automatic "来源/<site>" label of a bookmark.
-func sourceLabel(b *bookmarks.Bookmark) string {
-	name := strings.TrimSpace(b.SiteName)
-	if name == "" || name == b.Site {
-		name = strings.TrimSpace(b.Domain)
-	}
-	name = strings.TrimPrefix(name, "www.")
-	name = strings.TrimSpace(name)
-	if name == "" {
-		return ""
-	}
-	return "来源/" + name
-}
-
 func createZipFile(b *bookmarks.Bookmark, ex *extract.Extractor, resourceCount *int) error {
 	// Fail fast
 	fileURL, err := b.GetBaseFileURL()
@@ -621,6 +609,20 @@ func createZipFile(b *bookmarks.Bookmark, ex *extract.Extractor, resourceCount *
 	b.Files["props"] = &bookmarks.BookmarkFile{Name: "props.json"}
 
 	return nil
+}
+
+// sourceLabel returns the automatic "来源/<site>" label of a bookmark.
+func sourceLabel(b *bookmarks.Bookmark) string {
+	name := strings.TrimSpace(b.SiteName)
+	if name == "" || name == b.Site {
+		name = strings.TrimSpace(b.Domain)
+	}
+	name = strings.TrimPrefix(name, "www.")
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return ""
+	}
+	return "来源/" + name
 }
 
 // NewClient returns an [http.Client] with a cached transport and a specific check function.

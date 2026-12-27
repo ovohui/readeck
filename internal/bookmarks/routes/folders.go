@@ -10,9 +10,11 @@ import (
 	"strconv"
 	"strings"
 
+	"codeberg.org/readeck/readeck/components"
 	"codeberg.org/readeck/readeck/internal/auth"
 	"codeberg.org/readeck/readeck/internal/bookmarks"
 	"codeberg.org/readeck/readeck/internal/server"
+	"codeberg.org/readeck/readeck/internal/server/urls"
 )
 
 func (h *viewsRouter) folderList(w http.ResponseWriter, r *http.Request) {
@@ -24,13 +26,27 @@ func (h *viewsRouter) folderList(w http.ResponseWriter, r *http.Request) {
 	server.RenderComponent(w, r, http.StatusOK, Views{}.folderList(tree))
 }
 
+func folderRedirect(w http.ResponseWriter, r *http.Request) {
+	to := strings.TrimSpace(r.FormValue("_to"))
+	if strings.HasPrefix(to, "/bookmarks/folders") {
+		server.Redirect(w, r, to)
+		return
+	}
+	server.Redirect(w, r, "/bookmarks/folders")
+}
+
 func (h *viewsRouter) folderManage(w http.ResponseWriter, r *http.Request) {
 	tree, err := bookmarks.Folders.Tree(auth.GetUser(r.Context()).ID)
 	if err != nil {
 		server.Err(w, r, err)
 		return
 	}
-	server.RenderComponent(w, r, http.StatusOK, Views{}.folderManage(tree))
+	tr := server.Locale(r.Context())
+	ctx := components.WithBreadcrumb(r.Context(), [][2]string{
+		{tr.Gettext("Settings"), urls.AbsoluteURL(r, "/profile").String()},
+		{tr.Gettext("Folder settings")},
+	})
+	server.RenderComponent(w, r.WithContext(ctx), http.StatusOK, Views{}.folderManage(tree))
 }
 
 func (h *viewsRouter) folderCreate(w http.ResponseWriter, r *http.Request) {
@@ -47,7 +63,7 @@ func (h *viewsRouter) folderCreate(w http.ResponseWriter, r *http.Request) {
 	} else {
 		_ = server.AddFlash(w, r, "success", server.Locale(r.Context()).Gettext("Folder created."))
 	}
-	server.Redirect(w, r, "/bookmarks/folders")
+	folderRedirect(w, r)
 }
 
 func (h *viewsRouter) folderRename(w http.ResponseWriter, r *http.Request) {
@@ -58,7 +74,7 @@ func (h *viewsRouter) folderRename(w http.ResponseWriter, r *http.Request) {
 	} else {
 		_ = server.AddFlash(w, r, "success", server.Locale(r.Context()).Gettext("Folder renamed."))
 	}
-	server.Redirect(w, r, "/bookmarks/folders")
+	folderRedirect(w, r)
 }
 
 func (h *viewsRouter) folderDelete(w http.ResponseWriter, r *http.Request) {
@@ -66,7 +82,7 @@ func (h *viewsRouter) folderDelete(w http.ResponseWriter, r *http.Request) {
 	id, _ := strconv.Atoi(r.FormValue("id"))
 	if f, err := bookmarks.Folders.GetOne(userID, id); err == nil && f.IsLocked && !folderUnlocked(r.Context(), id) {
 		_ = server.AddFlash(w, r, "error", server.Locale(r.Context()).Gettext("Unlock the folder before deleting it."))
-		server.Redirect(w, r, "/bookmarks/folders")
+		folderRedirect(w, r)
 		return
 	}
 	if err := bookmarks.Folders.Delete(userID, id); err != nil {
@@ -74,7 +90,7 @@ func (h *viewsRouter) folderDelete(w http.ResponseWriter, r *http.Request) {
 	} else {
 		_ = server.AddFlash(w, r, "success", server.Locale(r.Context()).Gettext("Folder deleted; its bookmarks were moved to the root."))
 	}
-	server.Redirect(w, r, "/bookmarks/folders")
+	folderRedirect(w, r)
 }
 
 func (h *viewsRouter) folderLock(w http.ResponseWriter, r *http.Request) {
@@ -86,7 +102,7 @@ func (h *viewsRouter) folderLock(w http.ResponseWriter, r *http.Request) {
 		removeUnlocked(w, r, id)
 		_ = server.AddFlash(w, r, "success", server.Locale(r.Context()).Gettext("Folder locked."))
 	}
-	server.Redirect(w, r, "/bookmarks/folders")
+	folderRedirect(w, r)
 }
 
 func (h *viewsRouter) folderUnlock(w http.ResponseWriter, r *http.Request) {
@@ -110,7 +126,7 @@ func (h *viewsRouter) folderUnlock(w http.ResponseWriter, r *http.Request) {
 		}
 		_ = server.AddFlash(w, r, "success", server.Locale(r.Context()).Gettext("Folder unlocked for this session."))
 	}
-	server.Redirect(w, r, "/bookmarks/folders")
+	folderRedirect(w, r)
 }
 
 func (h *viewsRouter) folderClearLock(w http.ResponseWriter, r *http.Request) {
@@ -124,13 +140,13 @@ func (h *viewsRouter) folderClearLock(w http.ResponseWriter, r *http.Request) {
 		removeUnlocked(w, r, id)
 		_ = server.AddFlash(w, r, "success", server.Locale(r.Context()).Gettext("Folder lock removed."))
 	}
-	server.Redirect(w, r, "/bookmarks/folders")
+	folderRedirect(w, r)
 }
 
 func (h *viewsRouter) folderRelock(w http.ResponseWriter, r *http.Request) {
 	id, _ := strconv.Atoi(r.FormValue("id"))
 	removeUnlocked(w, r, id)
-	server.Redirect(w, r, "/bookmarks/folders")
+	folderRedirect(w, r)
 }
 
 func removeUnlocked(w http.ResponseWriter, r *http.Request, id int) {

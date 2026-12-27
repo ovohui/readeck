@@ -10,6 +10,7 @@ import (
 	"context"
 	"io"
 	"log/slog"
+	"os"
 	"path"
 	"strconv"
 	"strings"
@@ -260,6 +261,7 @@ func ArchiveDocument(ctx context.Context, zw *zip.Writer, ex *extract.Extractor)
 		if cookiesFile == "" && SiteCookiesFile != nil {
 			if f, err := SiteCookiesFile(); err == nil {
 				cookiesFile = f
+				defer os.Remove(f) //nolint:errcheck
 			} else {
 				slog.Debug("no site cookie for yt-dlp", slog.Any("err", err))
 			}

@@ -18,18 +18,28 @@ type CommandParams = {command?: string; value?: string}
 export default class extends Controller {
   static override targets = ["surface", "source", "sourceButton"]
   static classes = ["hidden"]
+  static override values = {
+    linkPrompt: {type: String, default: "URL"},
+    imagePrompt: {type: String, default: "Image URL (./_resources/...)"},
+  }
 
   declare readonly surfaceTarget: HTMLElement
   declare readonly sourceTarget: HTMLTextAreaElement
   declare readonly sourceButtonTarget: HTMLElement
   declare readonly hiddenClasses: string[]
+  declare readonly linkPromptValue: string
+  declare readonly imagePromptValue: string
 
   private sourceVisible = false
   private toolbarButtons: HTMLElement[] = []
   private savedRange: Range | null = null
 
+  private get hideClasses(): string[] {
+    return this.hiddenClasses.length > 0 ? this.hiddenClasses : ["hidden"]
+  }
+
   override connect() {
-    this.sourceTarget.classList.add(...this.hiddenClasses)
+    this.sourceTarget.classList.add(...this.hideClasses)
     // Keep the archive clean: pasted rich text brings inline styles, font
     // families and tracking attributes that make the article unreadable on
     // another device. Plain text keeps the structure of what is being read.
@@ -76,7 +86,7 @@ export default class extends Controller {
   link(evt: Event) {
     const {value} = (evt as Event & {params: CommandParams}).params
     this.saveSelection()
-    const url = window.prompt("链接地址", value ?? "https://")
+    const url = window.prompt(this.linkPromptValue, value ?? "https://")
     if (!url) {
       return
     }
@@ -96,7 +106,7 @@ export default class extends Controller {
   image(evt: Event) {
     const {value} = (evt as Event & {params: CommandParams}).params
     this.saveSelection()
-    const url = window.prompt("图片地址（存档里的图片是 ./_resources/…）", value ?? "./_resources/")
+    const url = window.prompt(this.imagePromptValue, value ?? "./_resources/")
     if (!url) {
       return
     }
@@ -118,14 +128,14 @@ export default class extends Controller {
     this.sourceVisible = !this.sourceVisible
     if (this.sourceVisible) {
       this.sourceTarget.value = this.surfaceTarget.innerHTML
-      this.sourceTarget.classList.remove(...this.hiddenClasses)
-      this.surfaceTarget.classList.add(...this.hiddenClasses)
+      this.sourceTarget.classList.remove(...this.hideClasses)
+      this.surfaceTarget.classList.add(...this.hideClasses)
       this.sourceButtonTarget.setAttribute("aria-pressed", "true")
       this.sourceTarget.focus()
     } else {
       this.surfaceTarget.innerHTML = this.sourceTarget.value
-      this.sourceTarget.classList.add(...this.hiddenClasses)
-      this.surfaceTarget.classList.remove(...this.hiddenClasses)
+      this.sourceTarget.classList.add(...this.hideClasses)
+      this.surfaceTarget.classList.remove(...this.hideClasses)
       this.sourceButtonTarget.setAttribute("aria-pressed", "false")
       this.sync()
     }

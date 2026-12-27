@@ -7,7 +7,6 @@ package sitecookies
 import (
 	"fmt"
 	"os"
-	"path/filepath"
 	"strings"
 	"time"
 )
@@ -70,8 +69,25 @@ func NetscapeFile() (string, error) {
 		return "", fmt.Errorf("no usable cookie in the store")
 	}
 
-	path := filepath.Join(os.TempDir(), "readeck-ytdlp-cookies.txt")
-	if err := os.WriteFile(path, []byte(b.String()), 0o600); err != nil { //nolint:gosec // the file is 0600 and holds the user's own cookies
+	// Write to an isolated temp file with 0600 permissions so concurrent
+	// archival tasks never overwrite or delete each other's cookie jar.
+	f, err := os.CreateTemp("", "readeck-ytdlp-cookies-*.txt")
+	if err != nil {
+		return "", err
+	}
+	path := f.Name()
+	if err := f.Chmod(0o600); err != nil {
+		_ = f.Close()
+		_ = os.Remove(path)
+		return "", err
+	}
+	if _, err := f.WriteString(b.String()); err != nil {
+		_ = f.Close()
+		_ = os.Remove(path)
+		return "", err
+	}
+	if err := f.Close(); err != nil {
+		_ = os.Remove(path)
 		return "", err
 	}
 

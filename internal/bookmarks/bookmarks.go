@@ -492,12 +492,16 @@ func (b *Bookmark) StateName() string {
 	return StateNames[b.State]
 }
 
-// ReadingTime returns the duration or the aproximated reading time.
+// ReadingTime returns the duration or the approximated reading time in minutes,
+// rounding up non-empty content to at least 1 minute.
 func (b *Bookmark) ReadingTime() int {
 	if b.Duration > 0 {
-		return b.Duration / 60
+		return max(1, (b.Duration+59)/60)
 	}
-	return b.WordCount / 200
+	if b.WordCount > 0 {
+		return max(1, (b.WordCount+199)/200)
+	}
+	return 0
 }
 
 // GetBaseFileURL returns the base path for archive URL.
@@ -519,19 +523,22 @@ func (b *Bookmark) RemoveFiles() {
 		l.Debug("file removed")
 	}
 
-	// Remove empty directories up to the base
-	dirname := path.Dir(filename)
+	// Remove empty directories up to the storage root
+	baseDir := filepath.Clean(StoragePath())
+	dirname := filepath.Clean(filepath.Dir(filename))
 	if stat, _ := os.Stat(dirname); stat == nil {
 		return
 	}
-	for dirname != "." {
-		// Just try to remove and if it's not empty it will complain
-		d := dirname
-		if err := os.Remove(d); err != nil {
+	for dirname != "." && dirname != baseDir {
+		parent := filepath.Dir(dirname)
+		if parent == dirname {
+			break
+		}
+		if err := os.Remove(dirname); err != nil {
 			break
 		}
 		slog.Debug("directory removed", slog.String("dir", dirname))
-		dirname = path.Dir(dirname)
+		dirname = parent
 	}
 }
 

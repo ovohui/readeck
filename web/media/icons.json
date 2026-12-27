@@ -86,6 +86,20 @@
   "o-text-justify": "mdi:format-align-justify",
   "o-text-hyphen":  "mdi:minus-thick",
 
+  "o-bold":         "bx:bold",
+  "o-italic":       "bx:italic",
+  "o-underline":    "bx:underline",
+  "o-h2":           "mdi:format-header-2",
+  "o-h3":           "mdi:format-header-3",
+  "o-paragraph":    "bx:paragraph",
+  "o-quote":        "bxs:quote-alt-left",
+  "o-list-ol":      "bx:list-ol",
+  "o-format-clear": "mdi:format-clear",
+  "o-redo":         "bx:redo",
+  "o-code":         "bx:code-alt",
+  "o-sync":         "bx:sync",
+  "o-cookie":       "bx:cookie",
+
   "o-logo":         "logo.svg",
   "o-logo-square":  "logo-square.svg"
 }

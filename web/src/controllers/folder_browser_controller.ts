@@ -1,4 +1,4 @@
-﻿// SPDX-FileCopyrightText: © 2026 Readeck custom build
+// SPDX-FileCopyrightText: © 2026 Readeck custom build
 //
 // SPDX-License-Identifier: AGPL-3.0-only
 
@@ -58,7 +58,9 @@ export default class extends Controller<HTMLElement> {
   private async load() {
     this.titleTarget.textContent = this.name || this.titleTarget.textContent
     this.countTarget.textContent = ""
-    this.listTarget.innerHTML = '<div class="folder-loading">Loading bookmarks…</div>'
+    this.listTarget.innerHTML = document.documentElement.lang.startsWith("zh")
+      ? '<div class="folder-loading">正在加载书签…</div>'
+      : '<div class="folder-loading">Loading bookmarks…</div>'
     try {
       const query = this.id === "0" ? "?limit=24" : `?folder=${encodeURIComponent(this.id)}&limit=24`
       const url = this.urlValue + query

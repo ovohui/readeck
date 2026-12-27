@@ -95,9 +95,9 @@ var defaultTransport = &http.Transport{
 	ForceAttemptHTTP2:     true,
 	DisableCompression:    false,
 	DisableKeepAlives:     false,
-	MaxIdleConns:          50,
-	MaxIdleConnsPerHost:   2,
-	IdleConnTimeout:       30 * time.Second,
+	MaxIdleConns:          64,
+	MaxIdleConnsPerHost:   8,
+	IdleConnTimeout:       45 * time.Second,
 	TLSHandshakeTimeout:   10 * time.Second,
 	ExpectContinueTimeout: 1 * time.Second,
 }
@@ -108,7 +108,7 @@ var defaultTransport = &http.Transport{
 var defaultHeaders = http.Header{
 	"User-Agent":                []string{uaString},
 	"Accept":                    []string{"text/html,application/xhtml+xml,application/xml;q=0.9,image/jpeg,image/png,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"},
-	"Accept-Language":           []string{"en-US,en;q=0.8"},
+	"Accept-Language":           []string{"zh-CN,zh;q=0.9,en-US;q=0.8,en;q=0.7"},
 	"Cache-Control":             []string{"max-age=0"},
 	"Upgrade-Insecure-Requests": []string{"1"},
 	"Sec-CH-UA":                 []string{`"Google Chrome";v="144", "Chromium";v="144"`},
@@ -171,7 +171,6 @@ func (t *Transport) RoundTrip(r *http.Request) (*http.Response, error) {
 		),
 	}
 
-	t.setTLSGrease()
 	now := time.Now().UTC()
 	rsp, err := t.RoundTripper.RoundTrip(req)
 
@@ -201,14 +200,20 @@ func (t *Transport) RoundTrip(r *http.Request) (*http.Response, error) {
 	return rsp, err
 }
 
-// setTLSGrease adds a random GREASE cipher to the cipher suite.
+// applyTLSGrease configures a fresh TLSClientConfig with a random GREASE cipher
+// at client construction time, avoiding concurrent mutation of CipherSuites
+// across parallel requests and remaining effective when TransportWrapper is set.
 // see https://www.rfc-editor.org/rfc/rfc8701
-func (t *Transport) setTLSGrease() {
-	if tr, ok := t.RoundTripper.(*http.Transport); ok {
-		tr.TLSClientConfig.CipherSuites = append([]uint16{
-			greaseCiphers[rand.IntN(len(greaseCiphers))], //nolint:gosec
-		}, cipherSuites...)
+func applyTLSGrease(tr *http.Transport) {
+	if tr == nil || tr.TLSClientConfig == nil {
+		return
 	}
+	cfg := tr.TLSClientConfig.Clone()
+	suites := make([]uint16, 0, 1+len(cipherSuites))
+	suites = append(suites, greaseCiphers[rand.IntN(len(greaseCiphers))]) //nolint:gosec
+	suites = append(suites, cipherSuites...)
+	cfg.CipherSuites = suites
+	tr.TLSClientConfig = cfg
 }
 
 // Log returns the transport's logger.
@@ -236,7 +241,9 @@ var TransportWrapper func(http.RoundTripper) http.RoundTripper
 func New() *http.Client {
 	cookies, _ := cookiejar.New(&cookiejar.Options{PublicSuffixList: publicsuffix.List})
 
-	base := http.RoundTripper(defaultTransport.Clone())
+	cloned := defaultTransport.Clone()
+	applyTLSGrease(cloned)
+	base := http.RoundTripper(cloned)
 	if TransportWrapper != nil {
 		base = TransportWrapper(base)
 	}

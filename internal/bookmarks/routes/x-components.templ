@@ -239,10 +239,12 @@ templ (c Components) emptyContent(item *dataset.Bookmark) {
 					@Icon("o-link-ext", WithIconSvgClass("w-4 h-4"))
 					{ L(ctx).Gettext("Open link") }
 				</a>
-				<a class="btn" href={ URL(ctx, "/cookies") }>
-					@Icon("o-key", WithIconSvgClass("w-4 h-4"))
-					{ L(ctx).Gettext("Site Cookies") }
-				</a>
+				if HasPermission(ctx, "web:sitecookies", "read") {
+					<a class="btn" href={ URL(ctx, "/cookies") }>
+						@Icon("o-cookie", WithIconSvgClass("w-4 h-4"))
+						{ L(ctx).Gettext("Site Cookies") }
+					</a>
+				}
 			</div>
 		</div>
 	</div>
@@ -548,26 +550,39 @@ templ (c Components) TextImport() {
 }
 
 
-var hashtagRE = regexp.MustCompile(`#([^#\s]{1,30})#?`)
+var (
+	hashtagRE       = regexp.MustCompile(`(?:^|[\s,，。；;！!？?、])#([\p{L}\p{N}_\-]{2,24})#?`)
+	hashtagDigitsRE = regexp.MustCompile(`^\d+$`)
+	hashtagHexRE    = regexp.MustCompile(`^[0-9a-fA-F]{3}$|^[0-9a-fA-F]{6}$|^[0-9a-fA-F]{8}$`)
+)
 
 // articleTags merges stored labels with hashtags found in the article text,
 // so a freshly saved Xiaohongshu post shows its tags without running AI first.
 func articleTags(item *dataset.Bookmark) []string {
 	seen := map[string]bool{}
 	res := []string{}
-	add := func(v string) {
+	add := func(v string, fromText bool) {
 		v = strings.TrimSpace(strings.Trim(v, "#"))
 		if v == "" || len([]rune(v)) > 30 || seen[v] {
 			return
+		}
+		if fromText {
+			if hashtagDigitsRE.MatchString(v) || hashtagHexRE.MatchString(v) {
+				return
+			}
+			// Reject tags starting with digits followed by non-word noise or pure numeric issue numbers
+			if r := []rune(v); r[0] >= '0' && r[0] <= '9' && !strings.ContainsFunc(v, func(c rune) bool { return c > 127 }) {
+				return
+			}
 		}
 		seen[v] = true
 		res = append(res, v)
 	}
 	for _, label := range item.Labels {
-		add(label)
+		add(label, false)
 	}
 	for _, m := range hashtagRE.FindAllStringSubmatch(item.Text, -1) {
-		add(m[1])
+		add(m[1], true)
 		if len(res) >= 16 {
 			break
 		}

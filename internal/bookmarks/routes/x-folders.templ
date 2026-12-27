@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"codeberg.org/readeck/readeck/internal/bookmarks"
+	"codeberg.org/readeck/readeck/internal/profile"
 
 	. "codeberg.org/readeck/readeck/components"
 )
@@ -56,33 +57,34 @@ templ (v Views) folderList(tree []*bookmarks.FolderNode) {
 				</a>
 			</aside>
 
-			<main class="folder-main">
+			<section class="folder-main">
 				<header class="folder-main-head">
 					<div>
 						<h2 data-folder-browser-target="title">{ L(ctx).Gettext("All bookmarks") }</h2>
 						<p data-folder-browser-target="count"></p>
 					</div>
-					<a class="btn btn-outlined" href={ URL(ctx, "/bookmarks") }>
+					<a class="btn-outlined btn-primary" href={ URL(ctx, "/bookmarks") }>
 						{ L(ctx).Gettext("Open full list") }
 					</a>
 				</header>
 				<div class="folder-bookmarks" data-folder-browser-target="list">
 					<div class="folder-loading">{ L(ctx).Gettext("Loading bookmarks…") }</div>
 				</div>
-			</main>
+			</section>
 		</div>
 	}
 }
 
 
 templ (v Views) folderManage(tree []*bookmarks.FolderNode) {
-	@Page(L(ctx).Gettext("Folder settings"), WithSideMenu(v.menu())) {
+	@PageStd(L(ctx).Gettext("Folder settings"), WithSideMenu(profile.Views{}.Menu())) {
 		<h1 class="title text-h2">{ L(ctx).Gettext("Folder settings") }</h1>
 		<p class="my-4 text-gray-700">{ L(ctx).Gettext("Create folders, rename them, or lock folders with a password.") }</p>
 		<div class="folder-manage-page">
 			<section class="folder-manage-card">
 				<h2>{ L(ctx).Gettext("New folder") }</h2>
 				<form action={ URL(ctx, "/bookmarks/folders") } method="post" class="flex flex-wrap items-end gap-2">
+					<input type="hidden" name="_to" value="/bookmarks/folders/manage"/>
 					<label class="field">
 						<span class="field--label">{ L(ctx).Gettext("Name") }</span>
 						<input class="form-input" type="text" name="name" required maxlength="128"/>
@@ -142,29 +144,34 @@ templ folderNode(n *bookmarks.FolderNode) {
 			</a>
 			<span class="text-gray-500 text-sm">{ strconv.Itoa(len(n.Children)) } { L(ctx).Gettext("subfolders") }</span>
 			<form action={ URL(ctx, "/bookmarks/folders/rename") } method="post" class="flex gap-1">
+				<input type="hidden" name="_to" value="/bookmarks/folders/manage"/>
 				<input type="hidden" name="id" value={ strconv.Itoa(n.ID) }/>
 				<input class="form-input py-1" type="text" name="name" value={ n.Name } required maxlength="128"/>
-				<button class="btn btn-outlined py-1" type="submit">{ L(ctx).Gettext("Rename") }</button>
+				<button class="btn-outlined btn-primary py-1" type="submit">{ L(ctx).Gettext("Rename") }</button>
 			</form>
 			<form action={ URL(ctx, "/bookmarks/folders/delete") } method="post">
+				<input type="hidden" name="_to" value="/bookmarks/folders/manage"/>
 				<input type="hidden" name="id" value={ strconv.Itoa(n.ID) }/>
-				<button class="btn btn-danger py-1" type="submit">{ L(ctx).Gettext("Delete") }</button>
+				<button class="btn-outlined btn-danger py-1" type="submit">{ L(ctx).Gettext("Delete") }</button>
 			</form>
 			if n.IsLocked {
 				if folderUnlocked(ctx, n.ID) {
 					<span class="text-green-700 text-sm">{ L(ctx).Gettext("Unlocked") }</span>
 					<form action={ URL(ctx, "/bookmarks/folders/relock") } method="post">
+						<input type="hidden" name="_to" value="/bookmarks/folders/manage"/>
 						<input type="hidden" name="id" value={ strconv.Itoa(n.ID) }/>
-						<button class="btn btn-outlined py-1" type="submit">{ L(ctx).Gettext("Lock again") }</button>
+						<button class="btn-outlined btn-primary py-1" type="submit">{ L(ctx).Gettext("Lock again") }</button>
 					</form>
 					<form action={ URL(ctx, "/bookmarks/folders/lock/remove") } method="post" class="flex gap-1">
+						<input type="hidden" name="_to" value="/bookmarks/folders/manage"/>
 						<input type="hidden" name="id" value={ strconv.Itoa(n.ID) }/>
 						<input class="form-input py-1" type="password" name="password" placeholder={ L(ctx).Gettext("Current password") } required/>
-						<button class="btn btn-outlined py-1" type="submit">{ L(ctx).Gettext("Remove lock") }</button>
+						<button class="btn-outlined btn-primary py-1" type="submit">{ L(ctx).Gettext("Remove lock") }</button>
 					</form>
 				} else {
 					<span class="text-yellow-700 text-sm">{ L(ctx).Gettext("Locked") }</span>
 					<form action={ URL(ctx, "/bookmarks/folders/unlock") } method="post" class="flex gap-1">
+						<input type="hidden" name="_to" value="/bookmarks/folders/manage"/>
 						<input type="hidden" name="id" value={ strconv.Itoa(n.ID) }/>
 						<input class="form-input py-1" type="password" name="password" placeholder={ L(ctx).Gettext("Password") } required/>
 						<button class="btn btn-primary py-1" type="submit">{ L(ctx).Gettext("Unlock") }</button>
@@ -172,9 +179,10 @@ templ folderNode(n *bookmarks.FolderNode) {
 				}
 			} else {
 				<form action={ URL(ctx, "/bookmarks/folders/lock") } method="post" class="flex gap-1">
+					<input type="hidden" name="_to" value="/bookmarks/folders/manage"/>
 					<input type="hidden" name="id" value={ strconv.Itoa(n.ID) }/>
 					<input class="form-input py-1" type="password" name="password" placeholder={ L(ctx).Gettext("Set password and lock") } required/>
-					<button class="btn btn-outlined py-1" type="submit">{ L(ctx).Gettext("Lock") }</button>
+					<button class="btn-outlined btn-primary py-1" type="submit">{ L(ctx).Gettext("Lock") }</button>
 				</form>
 			}
 		</div>

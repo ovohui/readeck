@@ -1,4 +1,4 @@
-﻿// SPDX-FileCopyrightText: © 2021 Olivier Meunier <olivier@neokraft.net>
+// SPDX-FileCopyrightText: © 2021 Olivier Meunier <olivier@neokraft.net>
 //
 // SPDX-License-Identifier: AGPL-3.0-only
 
@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/url"
 	"path"
+	"path/filepath"
 
 	"github.com/a-h/templ"
 	"github.com/go-chi/chi/v5"
@@ -201,8 +202,10 @@ func newViewsRouter(api *apiRouter) *viewsRouter {
 				r.Get("/", h.bookmarkInfo)
 				r.Get("/card", h.bookmarkCard)
 				r.Get("/diagnosis", h.diagnosis)
-				r.Get("/content", h.bookmarkContent)
-				r.Post("/content", h.bookmarkContent)
+				r.With(server.WithPermission("bookmarks", "write")).Group(func(r chi.Router) {
+					r.Get("/content", h.bookmarkContent)
+					r.Post("/content", h.bookmarkContent)
+				})
 				r.With(server.WithPermission("bookmarks", "share")).Route(
 					"/share", func(r chi.Router) {
 						r.With(
@@ -335,7 +338,7 @@ func mediaRoutes(_ *server.Server) http.Handler {
 		*r2.URL = *r.URL
 		r2.URL.Path = p
 
-		zipfile := path.Join(
+		zipfile := filepath.Join(
 			bookmarks.StoragePath(),
 			chi.URLParam(r, "prefix"),
 			chi.URLParam(r, "fname")+".zip",

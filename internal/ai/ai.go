@@ -306,6 +306,25 @@ func (c *Client) Test(ctx context.Context) error {
 	return err
 }
 
+type contentBlock struct {
+	Type string `json:"type"`
+	Text string `json:"text"`
+}
+
+func firstTextBlock(blocks []contentBlock) string {
+	for _, b := range blocks {
+		if b.Type == "text" && strings.TrimSpace(b.Text) != "" {
+			return b.Text
+		}
+	}
+	for _, b := range blocks {
+		if strings.TrimSpace(b.Text) != "" {
+			return b.Text
+		}
+	}
+	return ""
+}
+
 func contentFromResponse(raw []byte) (string, error) {
 	text := strings.TrimSpace(string(raw))
 	var wrapper struct {
@@ -314,10 +333,7 @@ func contentFromResponse(raw []byte) (string, error) {
 				Content string `json:"content"`
 			} `json:"message"`
 		} `json:"choices"`
-		Content []struct {
-			Type string `json:"type"`
-			Text string `json:"text"`
-		} `json:"content"`
+		Content []contentBlock `json:"content"`
 		Message struct {
 			Content string `json:"content"`
 		} `json:"message"`
@@ -329,7 +345,7 @@ func contentFromResponse(raw []byte) (string, error) {
 	case len(wrapper.Choices) > 0:
 		return wrapper.Choices[0].Message.Content, nil
 	case len(wrapper.Content) > 0:
-		return wrapper.Content[0].Text, nil
+		return firstTextBlock(wrapper.Content), nil
 	default:
 		return wrapper.Message.Content, nil
 	}
@@ -444,10 +460,7 @@ func parseResult(raw []byte) (*Result, error) {
 				Content string `json:"content"`
 			} `json:"message"`
 		} `json:"choices"`
-		Content []struct {
-			Type string `json:"type"`
-			Text string `json:"text"`
-		} `json:"content"`
+		Content []contentBlock `json:"content"`
 		Message struct {
 			Content string `json:"content"`
 		} `json:"message"`
@@ -460,8 +473,10 @@ func parseResult(raw []byte) (*Result, error) {
 	switch {
 	case len(wrapper.Choices) > 0 && wrapper.Choices[0].Message.Content != "":
 		content = wrapper.Choices[0].Message.Content
-	case len(wrapper.Content) > 0 && wrapper.Content[0].Text != "":
-		content = wrapper.Content[0].Text
+	case len(wrapper.Content) > 0:
+		if blockText := firstTextBlock(wrapper.Content); blockText != "" {
+			content = blockText
+		}
 	case wrapper.Message.Content != "":
 		content = wrapper.Message.Content
 	}

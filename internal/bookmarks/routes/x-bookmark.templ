@@ -127,15 +127,17 @@ templ (v Views) bookmarkInfo(item *dataset.Bookmark, html io.Reader) {
 							<span class="sr-only">{ L(ctx).Gettext("Edit") }</span>
 						</a>
 						if item.HasArticle {
-							<a
-								href={ URL(ctx, "/bookmarks", item.UID, "content") }
-								title={ L(ctx).Gettext("Edit the article content") }
-								data-turbo="false"
-								class="fullscreen:hidden"
-							>
-								@Icon("o-note", WithIconClass("inline-block"), WithIconSvgClass("w-6 h-6"))
-								<span class="sr-only">{ L(ctx).Gettext("Edit the article content") }</span>
-							</a>
+							if HasPermission(ctx, "bookmarks", "write") {
+								<a
+									href={ URL(ctx, "/bookmarks", item.UID, "content") }
+									title={ L(ctx).Gettext("Edit the article content") }
+									data-turbo="false"
+									class="fullscreen:hidden"
+								>
+									@Icon("o-note", WithIconClass("inline-block"), WithIconSvgClass("w-6 h-6"))
+									<span class="sr-only">{ L(ctx).Gettext("Edit the article content") }</span>
+								</a>
+							}
 							@ReaderControlComponent{}.controls()
 						}
 						<button
@@ -251,40 +253,50 @@ templ (v Views) bookmarkUpdate(b *bookmarks.Bookmark, f *updateForm) {
 }
 
 templ (v Views) bookmarkContent(b *bookmarks.Bookmark, content string) {
+	{{ prefs := Preferences(ctx) }}
 	@PageStd(L(ctx).Gettext("Edit content"), WithSideMenu(v.menu())) {
 		<form
 			method="post"
 			action={ URL(ctx, "/bookmarks", b.UID, "content") }
 			data-turbo="false"
 			data-controller="contenteditor"
+			data-contenteditor-hidden-class="hidden"
+			data-contenteditor-link-prompt-value={ L(ctx).Gettext("Link URL") }
+			data-contenteditor-image-prompt-value={ L(ctx).Gettext("Image URL (archived images use ./_resources/...)") }
 			data-action="submit->contenteditor#sync"
 		>
 			<h1 class="title text-h2 mb-2">{ L(ctx).Gettext("Edit content: %s", b.Title) }</h1>
-			<p class="text-sm mb-3">
+			<p class="text-sm text-gray-600 mb-4">
 				{ L(ctx).Gettext("Click in the article and edit it as you read it. Images keep pointing at the archive with ./_resources/ paths.") }
 			</p>
 			<div class="editor-bar" role="toolbar" aria-label={ L(ctx).Gettext("Formatting") }>
 				<button
 					type="button"
-					class="editor-bar-button font-bold"
+					class="editor-bar-button"
 					title={ L(ctx).Gettext("Bold") }
 					data-action="contenteditor#command"
 					data-contenteditor-command-param="bold"
-				>B</button>
+				>
+					@Icon("o-bold")
+				</button>
 				<button
 					type="button"
-					class="editor-bar-button italic"
+					class="editor-bar-button"
 					title={ L(ctx).Gettext("Italic") }
 					data-action="contenteditor#command"
 					data-contenteditor-command-param="italic"
-				>I</button>
+				>
+					@Icon("o-italic")
+				</button>
 				<button
 					type="button"
-					class="editor-bar-button underline"
+					class="editor-bar-button"
 					title={ L(ctx).Gettext("Underline") }
 					data-action="contenteditor#command"
 					data-contenteditor-command-param="underline"
-				>U</button>
+				>
+					@Icon("o-underline")
+				</button>
 				<span class="editor-bar-sep"></span>
 				<button
 					type="button"
@@ -293,7 +305,9 @@ templ (v Views) bookmarkContent(b *bookmarks.Bookmark, content string) {
 					data-action="contenteditor#command"
 					data-contenteditor-command-param="formatBlock"
 					data-contenteditor-value-param="h2"
-				>H2</button>
+				>
+					@Icon("o-h2")
+				</button>
 				<button
 					type="button"
 					class="editor-bar-button"
@@ -301,7 +315,9 @@ templ (v Views) bookmarkContent(b *bookmarks.Bookmark, content string) {
 					data-action="contenteditor#command"
 					data-contenteditor-command-param="formatBlock"
 					data-contenteditor-value-param="h3"
-				>H3</button>
+				>
+					@Icon("o-h3")
+				</button>
 				<button
 					type="button"
 					class="editor-bar-button"
@@ -309,7 +325,9 @@ templ (v Views) bookmarkContent(b *bookmarks.Bookmark, content string) {
 					data-action="contenteditor#command"
 					data-contenteditor-command-param="formatBlock"
 					data-contenteditor-value-param="p"
-				>¶</button>
+				>
+					@Icon("o-paragraph")
+				</button>
 				<button
 					type="button"
 					class="editor-bar-button"
@@ -317,7 +335,9 @@ templ (v Views) bookmarkContent(b *bookmarks.Bookmark, content string) {
 					data-action="contenteditor#command"
 					data-contenteditor-command-param="formatBlock"
 					data-contenteditor-value-param="blockquote"
-				>❝</button>
+				>
+					@Icon("o-quote")
+				</button>
 				<span class="editor-bar-sep"></span>
 				<button
 					type="button"
@@ -325,40 +345,52 @@ templ (v Views) bookmarkContent(b *bookmarks.Bookmark, content string) {
 					title={ L(ctx).Gettext("Bullet list") }
 					data-action="contenteditor#command"
 					data-contenteditor-command-param="insertUnorderedList"
-				>•—</button>
+				>
+					@Icon("o-list")
+				</button>
 				<button
 					type="button"
 					class="editor-bar-button"
 					title={ L(ctx).Gettext("Numbered list") }
 					data-action="contenteditor#command"
 					data-contenteditor-command-param="insertOrderedList"
-				>1.</button>
+				>
+					@Icon("o-list-ol")
+				</button>
 				<span class="editor-bar-sep"></span>
 				<button
 					type="button"
 					class="editor-bar-button"
 					title={ L(ctx).Gettext("Link") }
 					data-action="contenteditor#link"
-				>🔗</button>
+				>
+					@Icon("o-link")
+				</button>
 				<button
 					type="button"
 					class="editor-bar-button"
 					title={ L(ctx).Gettext("Image") }
 					data-action="contenteditor#image"
-				>🖼</button>
+				>
+					@Icon("o-photo")
+				</button>
 				<button
 					type="button"
 					class="editor-bar-button"
 					title={ L(ctx).Gettext("Separator") }
 					data-action="contenteditor#rule"
-				>—</button>
+				>
+					@Icon("o-minus")
+				</button>
 				<button
 					type="button"
 					class="editor-bar-button"
 					title={ L(ctx).Gettext("Clear formatting") }
 					data-action="contenteditor#command"
 					data-contenteditor-command-param="removeFormat"
-				>⌫</button>
+				>
+					@Icon("o-format-clear")
+				</button>
 				<span class="editor-bar-sep"></span>
 				<button
 					type="button"
@@ -366,28 +398,43 @@ templ (v Views) bookmarkContent(b *bookmarks.Bookmark, content string) {
 					title={ L(ctx).Gettext("Undo") }
 					data-action="contenteditor#command"
 					data-contenteditor-command-param="undo"
-				>↶</button>
+				>
+					@Icon("o-undo")
+				</button>
 				<button
 					type="button"
 					class="editor-bar-button"
 					title={ L(ctx).Gettext("Redo") }
 					data-action="contenteditor#command"
 					data-contenteditor-command-param="redo"
-				>↷</button>
+				>
+					@Icon("o-redo")
+				</button>
 				<button
 					type="button"
-					class="editor-bar-button ml-auto"
+					class="editor-bar-button ml-auto font-semibold"
 					aria-pressed="false"
 					title={ L(ctx).Gettext("Edit the raw HTML instead") }
 					data-action="contenteditor#toggleSource"
 					data-contenteditor-target="sourceButton"
-				>HTML</button>
+				>
+					@Icon("o-code")
+					<span>HTML</span>
+				</button>
 			</div>
 			<div
-				class="editor-surface prose"
+				class={
+					"editor-surface prose",
+					prefs.Bookmark.ReaderWidth.Class(),
+					prefs.Bookmark.FontFamily.Class(),
+					prefs.Bookmark.FontSize.Class(),
+					prefs.Bookmark.LineHeight.Class(),
+				}
 				contenteditable="true"
 				spellcheck="true"
 				tabindex="0"
+				lang={ b.Lang }
+				dir={ Tern(func() bool { return b.TextDirection != "" }, b.TextDirection, "ltr") }
 				data-contenteditor-target="surface"
 				data-action="keydown->contenteditor#keydown"
 			>
@@ -396,13 +443,13 @@ templ (v Views) bookmarkContent(b *bookmarks.Bookmark, content string) {
 			<textarea
 				name="content"
 				rows="28"
-				class="field-h w-full font-mono text-sm"
+				class="form-textarea w-full font-mono text-sm min-h-[68vh] hidden"
 				spellcheck="false"
 				data-contenteditor-target="source"
 			>{ content }</textarea>
 			<p class="btn-block mt-4">
 				<button class="btn btn-primary" type="submit">{ L(ctx).Gettext("Save") }</button>
-				<a class="btn" href={ URL(ctx, "/bookmarks", b.UID) }>{ L(ctx).Gettext("Cancel") }</a>
+				<a class="btn-outlined btn-primary" href={ URL(ctx, "/bookmarks", b.UID) }>{ L(ctx).Gettext("Cancel") }</a>
 			</p>
 		</form>
 	}
@@ -491,11 +538,14 @@ templ (c Components) bookmarkUpdate(b *bookmarks.Bookmark, f *updateForm) {
 					F.InputAttr("rows", 5),
 				)
 			</fieldset>
-			<p class="border-t pt-4">
-				<a class="link" href={ URL(ctx, "/bookmarks", b.UID, "content") }>
-					{ L(ctx).Gettext("Edit the article content") }
-				</a>
-			</p>
+			if HasPermission(ctx, "bookmarks", "write") {
+				<p class="border-t pt-4">
+					<a class="link inline-flex items-center gap-1" data-turbo="false" href={ URL(ctx, "/bookmarks", b.UID, "content") }>
+						@Icon("o-note")
+						<span>{ L(ctx).Gettext("Edit the article content") }</span>
+					</a>
+				</p>
+			}
 		</form>
 	</turbo-frame>
 }

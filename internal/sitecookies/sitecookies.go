@@ -110,18 +110,69 @@ func load() error {
 	return nil
 }
 
-// save writes the current store to disk. The caller must hold the write lock.
+// assetHosts maps separate CDN / media domains back to their parent site
+// domain so cookies and custom headers configured for the main site also
+// apply when downloading images and videos.
+var assetHosts = map[string]string{
+	"xhscdn.com":                     "xiaohongshu.com",
+	"xhscdn.net":                     "xiaohongshu.com",
+	"xhsimg.com":                     "xiaohongshu.com",
+	"picasso-static.xiaohongshu.com": "xiaohongshu.com",
+	"zhimg.com":                      "zhihu.com",
+	"picx.zhimg.com":                 "zhihu.com",
+	"vdn.zhimg.com":                  "zhihu.com",
+	"vzuu.com":                       "zhihu.com",
+	"bilivideo.com":                  "bilibili.com",
+	"hdslb.com":                      "bilibili.com",
+	"biliimg.com":                    "bilibili.com",
+	"sinaimg.cn":                     "weibo.com",
+	"qpic.cn":                        "qq.com",
+	"byteimg.com":                    "douyin.com",
+	"douyinpic.com":                  "douyin.com",
+}
+
+// save writes the current store to disk atomically via a temporary file rename
+// so an interrupted write or container restart never truncates site-cookies.json.
+// The caller must hold the write lock.
 func save() error {
 	path := fileName()
-	if err := os.MkdirAll(filepath.Dir(path), 0o750); err != nil {
+	dir := filepath.Dir(path)
+	if err := os.MkdirAll(dir, 0o750); err != nil {
 		return err
 	}
-	fd, err := os.OpenFile(path, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0o600)
+	tmp, err := os.CreateTemp(dir, ".site-cookies-*.tmp")
 	if err != nil {
 		return err
 	}
-	defer fd.Close()
-	return json.NewEncoder(fd).Encode(data)
+	tmpName := tmp.Name()
+	cleanup := func() {
+		_ = tmp.Close()
+		_ = os.Remove(tmpName)
+	}
+
+	if err := tmp.Chmod(0o600); err != nil {
+		cleanup()
+		return err
+	}
+	enc := json.NewEncoder(tmp)
+	enc.SetIndent("", "  ")
+	if err := enc.Encode(data); err != nil {
+		cleanup()
+		return err
+	}
+	if err := tmp.Sync(); err != nil {
+		cleanup()
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		_ = os.Remove(tmpName)
+		return err
+	}
+	if err := os.Rename(tmpName, path); err != nil {
+		_ = os.Remove(tmpName)
+		return err
+	}
+	return nil
 }
 
 // All returns a copy of all stored site cookies.
@@ -185,6 +236,7 @@ func SaveCookie(sc *SiteCookie) error {
 		}
 		data.Cookies = append(data.Cookies, sc)
 	} else {
+		found := false
 		for i, c := range data.Cookies {
 			if c.UID == sc.UID {
 				sc.Created = c.Created
@@ -192,8 +244,12 @@ func SaveCookie(sc *SiteCookie) error {
 					sc.Source = c.Source
 				}
 				data.Cookies[i] = sc
+				found = true
 				break
 			}
+		}
+		if !found {
+			return os.ErrNotExist
 		}
 	}
 	return save()
@@ -218,29 +274,16 @@ func DeleteCookie(uid string) error {
 // Matching returns the cookie header and extra headers that apply to the
 // given URL. More specific domains take precedence over broader ones.
 func Matching(u *url.URL) (cookieHeader string, headers map[string]string, err error) {
-	items, err := All()
-	if err != nil {
+	if err := load(); err != nil {
 		return "", nil, err
 	}
 
 	host := strings.ToLower(u.Hostname())
 	headers = map[string]string{}
-
-	// Sites commonly serve assets (especially images) from a separate CDN
-	// domain. Map those asset hosts back to the site domain so that cookies,
-	// Referer and headers configured for the site are also applied when the
-	// archiver downloads its resources. Without this, the page saves fine but
-	// all images fail (login/anti-hotlink check on the CDN).
-	assetHosts := map[string]string{
-		"xhscdn.com":                     "xiaohongshu.com",
-		"xhsimg.com":                     "xiaohongshu.com",
-		"picasso-static.xiaohongshu.com": "xiaohongshu.com",
-		"zhimg.com":                      "zhihu.com",
-		"picx.zhimg.com":                 "zhihu.com",
-		"vdn.zhimg.com":                  "zhihu.com",
-		"bilivideo.com":                  "bilibili.com",
-		"hdslb.com":                      "bilibili.com",
+	if host == "" {
+		return "", headers, nil
 	}
+
 	effectiveHost := host
 	for asset, site := range assetHosts {
 		if host == asset || strings.HasSuffix(host, "."+asset) {
@@ -250,11 +293,16 @@ func Matching(u *url.URL) (cookieHeader string, headers map[string]string, err e
 	}
 
 	type match struct {
-		sc     *SiteCookie
-		length int
+		cookies string
+		headers map[string]string
+		domain  string
+		name    string
+		length  int
 	}
+
+	mu.RLock()
 	var matches []match
-	for _, sc := range items {
+	for _, sc := range data.Cookies {
 		d := normalizeDomain(sc.Domain)
 		if d == "" {
 			continue
@@ -262,19 +310,40 @@ func Matching(u *url.URL) (cookieHeader string, headers map[string]string, err e
 		// Match against both the real host and the mapped site host. This lets
 		// a xiaohongshu.com cookie apply to xhscdn.com image requests too.
 		if effectiveHost == d || strings.HasSuffix(effectiveHost, "."+d) || host == d || strings.HasSuffix(host, "."+d) {
-			matches = append(matches, match{sc: sc, length: len(d)})
+			var hdrCopy map[string]string
+			if len(sc.Headers) > 0 {
+				hdrCopy = make(map[string]string, len(sc.Headers))
+				for k, v := range sc.Headers {
+					hdrCopy[k] = v
+				}
+			}
+			matches = append(matches, match{
+				cookies: sc.Cookies,
+				headers: hdrCopy,
+				domain:  d,
+				name:    sc.Name,
+				length:  len(d),
+			})
 		}
 	}
+	mu.RUnlock()
+
 	sort.SliceStable(matches, func(i, j int) bool {
-		return matches[i].length > matches[j].length
+		if matches[i].length != matches[j].length {
+			return matches[i].length > matches[j].length
+		}
+		if matches[i].domain != matches[j].domain {
+			return matches[i].domain < matches[j].domain
+		}
+		return matches[i].name < matches[j].name
 	})
 
 	var parts []string
 	for _, mt := range matches {
-		if c := strings.TrimSpace(mt.sc.Cookies); c != "" {
+		if c := strings.TrimSpace(mt.cookies); c != "" {
 			parts = append(parts, strings.TrimSuffix(c, ";"))
 		}
-		for k, v := range mt.sc.Headers {
+		for k, v := range mt.headers {
 			if _, exists := headers[k]; !exists {
 				headers[k] = v
 			}
@@ -480,7 +549,21 @@ func SyncCookieCloud() (int, error) {
 
 	// Current CookieCloud format: {cookie_data: {domain: [cookies]}}.
 	// Legacy format: {cookies: {domain: [cookies]}}.
-	byDomain := map[string][]string{}
+	// Deduplicate by cookie name within each normalized domain so overlapping
+	// entries (.example.com + example.com) do not emit duplicate keys.
+	byDomain := map[string]map[string]string{}
+	addCookie := func(domain, name, val string) {
+		name = strings.TrimSpace(name)
+		if domain == "" || name == "" {
+			return
+		}
+		kv, ok := byDomain[domain]
+		if !ok {
+			kv = map[string]string{}
+			byDomain[domain] = kv
+		}
+		kv[name] = strings.TrimSpace(val)
+	}
 	collect := func(groups map[string][]cookieCloudEntry) {
 		for domain, entries := range groups {
 			for _, c := range entries {
@@ -492,10 +575,7 @@ func SyncCookieCloud() (int, error) {
 				if d == "" {
 					d = normalizeDomain(domain)
 				}
-				if d == "" {
-					continue
-				}
-				byDomain[d] = append(byDomain[d], c.Name+"="+c.Value)
+				addCookie(d, c.Name, c.Value)
 			}
 		}
 	}
@@ -519,8 +599,7 @@ func SyncCookieCloud() (int, error) {
 				if c.Domain == "" || c.Name == "" {
 					continue
 				}
-				d := normalizeDomain(c.Domain)
-				byDomain[d] = append(byDomain[d], c.Name+"="+c.Value)
+				addCookie(normalizeDomain(c.Domain), c.Name, c.Value)
 			}
 		}
 	}
@@ -540,7 +619,11 @@ func SyncCookieCloud() (int, error) {
 
 	now := time.Now().UTC()
 	count := 0
-	for domain, values := range byDomain {
+	for domain, kv := range byDomain {
+		values := make([]string, 0, len(kv))
+		for k, v := range kv {
+			values = append(values, k+"="+v)
+		}
 		sort.Strings(values)
 		data.Cookies = append(data.Cookies, &SiteCookie{
 			UID:     base58.NewUUID(),

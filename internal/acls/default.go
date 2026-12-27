@@ -96,7 +96,6 @@ var defaultGroups = []Group{
 			"/email/send",
 			"/*/docs/read",
 			"/*/profile/*",
-			"/*/sitecookies/*",
 			"/*/profile/tokens/*",
 			"/*/bookmarks/read",
 			"/*/bookmarks/write",
@@ -129,6 +128,9 @@ var defaultGroups = []Group{
 		Grants: []string{
 			"/*/admin/*",
 			"/*/cookbook/*",
+			// Site cookies are global shared scraping credentials; restrict
+			// management to admins so regular accounts cannot read or delete them.
+			"/*/sitecookies/*",
 		},
 	},
 

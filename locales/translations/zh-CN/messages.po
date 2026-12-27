@@ -10,21 +10,20 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Readeck CN 1.0.0\n"
 "Report-Msgid-Bugs-To: translate@readeck.com\n"
-"POT-Creation-Date: 2026-08-29 18:11+0200\n"
+"POT-Creation-Date: 2026-12-26 22:41+0800\n"
 "PO-Revision-Date: 2026-08-30 18:26+0000\n"
 "Last-Translator: Outbreak2096 <outbreak2096@noreply.codeberg.org>\n"
-"Language: zh-CN\n"
-"Language-Team: Chinese (Simplified Han script) <https://translate.codeberg.org/projects/readeck/application/zh_Hans/>\n"
+"Language: zh_CN\n"
+"Language-Team: Chinese (Simplified Han script) "
+"<https://translate.codeberg.org/projects/readeck/application/zh_Hans/>\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.17.0\n"
-"X-Generator: Weblate 2026.8.1\n"
+"Generated-By: Babel 2.19.0\n"
 
-#: components/breadcrumbs.templ:13 components/layout.templ:71
-#: components/layout.templ:78 components/layout.templ:79
-#: internal/dashboard/x-dashboard.templ:21
+#: components/breadcrumbs.templ:13 components/layout.templ:72 components/layout.templ:79
+#: components/layout.templ:80 internal/dashboard/x-dashboard.templ:21
 msgid "Home Page"
 msgstr "主页"
 
@@ -46,8 +45,8 @@ msgctxt "datetime"
 msgid "%e %b %Y, %H:%M:%S %Z"
 msgstr "%e %b %Y %H:%M:%S %Z"
 
-#: components/errors.templ:10 components/errors.templ:12
-#: components/layout.templ:243 internal/auth/oauth2/x-oauth.templ:29
+#: components/errors.templ:10 components/errors.templ:12 components/layout.templ:244
+#: internal/auth/oauth2/x-oauth.templ:29
 msgid "Error"
 msgstr "错误"
 
@@ -59,8 +58,8 @@ msgstr "权限被拒绝。"
 msgid "Page not found."
 msgstr "未找到页面。"
 
-#: components/errors.templ:20 components/layout.templ:246
-#: internal/bookmarks/converter/x-html-public.templ:122
+#: components/errors.templ:20 components/layout.templ:247
+#: internal/bookmarks/converter/x-html-public.templ:123
 msgid "An error occurred."
 msgstr "发生错误。"
 
@@ -114,60 +113,56 @@ msgstr "选择或拖放文件"
 msgid "remove"
 msgstr "移除"
 
-#: components/layout.templ:63
+#: components/layout.templ:64
 msgid "Open Menu"
 msgstr "打开菜单"
 
-#: components/layout.templ:82 components/layout.templ:83
-#: internal/admin/x-users.templ:190
-#: internal/bookmarks/routes/views_bookmarks.go:320
-#: internal/bookmarks/routes/views_bookmarks.go:340
-#: internal/bookmarks/routes/views_bookmarks.go:370
-#: internal/bookmarks/routes/views_import.go:23
-#: internal/bookmarks/routes/views_import.go:36
-#: internal/bookmarks/routes/views_import.go:68
-#: internal/bookmarks/routes/x-base.templ:21
+#: components/layout.templ:83 components/layout.templ:84 internal/admin/x-users.templ:190
+#: internal/bookmarks/routes/views_bookmarks.go:331 internal/bookmarks/routes/views_bookmarks.go:384
+#: internal/bookmarks/routes/views_bookmarks.go:405 internal/bookmarks/routes/views_bookmarks.go:436
+#: internal/bookmarks/routes/views_import.go:23 internal/bookmarks/routes/views_import.go:36
+#: internal/bookmarks/routes/views_import.go:68 internal/bookmarks/routes/x-base.templ:21
 #: internal/bookmarks/routes/x-bookmark.templ:50
 msgid "Bookmarks"
 msgstr "书签"
 
-#: components/layout.templ:94 components/layout.templ:99
+#: components/layout.templ:95 components/layout.templ:100
 msgid "Change color theme"
 msgstr "更改主题颜色"
 
-#: components/layout.templ:112 components/layout.templ:113
-#: internal/profile/x-base.templ:14
+#: components/layout.templ:113 components/layout.templ:114 internal/bookmarks/routes/folders.go:46
+#: internal/profile/x-base.templ:14 internal/sitecookies/views.go:28
 msgid "Settings"
 msgstr "设置"
 
-#: components/layout.templ:116 components/layout.templ:117
-#: internal/bookmarks/routes/x-bookmark-list.templ:127
+#: components/layout.templ:117 components/layout.templ:118
+#: internal/bookmarks/routes/x-bookmark-list.templ:146
 #: internal/bookmarks/routes/x-collections.templ:216 internal/docs/http.go:179
 #: internal/docs/http.go:256 internal/docs/http.go:307
 msgid "Documentation"
 msgstr "文档"
 
-#: components/layout.templ:153
+#: components/layout.templ:154
 msgid "Quick access menu"
 msgstr "快速访问菜单"
 
-#: components/layout.templ:176 internal/bookmarks/routes/x-bookmark.templ:34
+#: components/layout.templ:177 internal/bookmarks/routes/x-bookmark.templ:34
 msgid "Menu"
 msgstr "菜单"
 
-#: components/layout.templ:177
+#: components/layout.templ:178
 msgid "Secondary Menu"
 msgstr "二级菜单"
 
-#: components/layout.templ:178
+#: components/layout.templ:179
 msgid "Main content"
 msgstr "主要内容"
 
-#: components/layout.templ:206
+#: components/layout.templ:207
 msgid "Close menu"
 msgstr "关闭菜单"
 
-#: components/layout.templ:249 internal/auth/oauth2/x-oauth.templ:87
+#: components/layout.templ:250 internal/auth/oauth2/x-oauth.templ:87
 msgid "Go back to Readeck"
 msgstr "返回 Readeck"
 
@@ -202,18 +197,17 @@ msgstr "密码为空"
 msgid "User is external and can't be updated."
 msgstr "用户是外部用户，无法更新。"
 
-#: internal/admin/forms.go:85 internal/profile/forms.go:98
+#: internal/admin/forms.go:85 internal/profile/forms.go:125
 msgid "username is already in use"
 msgstr "用户名已被使用"
 
-#: internal/admin/forms.go:92 internal/profile/forms.go:105
+#: internal/admin/forms.go:92 internal/profile/forms.go:132
 msgid "email address is already in use"
 msgstr "电子邮件地址已被使用"
 
-#: internal/admin/views.go:61 internal/admin/views.go:86
-#: internal/admin/views.go:127 internal/admin/x-users.templ:16
-#: internal/admin/x-users.templ:121 internal/dashboard/x-dashboard.templ:76
-#: internal/profile/x-base.templ:70
+#: internal/admin/views.go:61 internal/admin/views.go:86 internal/admin/views.go:127
+#: internal/admin/x-users.templ:16 internal/admin/x-users.templ:121
+#: internal/dashboard/x-dashboard.templ:76 internal/profile/x-base.templ:84
 msgid "Users"
 msgstr "用户"
 
@@ -263,25 +257,23 @@ msgid "This user will be removed in a few seconds."
 msgstr "将在几秒钟内移除此用户。"
 
 #: internal/admin/x-users.templ:70 internal/admin/x-users.templ:207
-#: internal/bookmarks/importer/x-forms.templ:23
-#: internal/bookmarks/routes/x-bookmark-list.templ:534
-#: internal/bookmarks/routes/x-collections.templ:161
-#: internal/bookmarks/routes/x-labels.templ:131
-#: internal/profile/x-applications.templ:84 internal/profile/x-tokens.templ:83
-#: internal/profile/x-tokens.templ:106
+#: internal/bookmarks/importer/x-forms.templ:23 internal/bookmarks/routes/x-bookmark-list.templ:524
+#: internal/bookmarks/routes/x-bookmark-list.templ:690 internal/bookmarks/routes/x-bookmark.templ:452
+#: internal/bookmarks/routes/x-collections.templ:161 internal/bookmarks/routes/x-cover.templ:55
+#: internal/bookmarks/routes/x-labels.templ:131 internal/profile/x-applications.templ:84
+#: internal/profile/x-tokens.templ:83 internal/profile/x-tokens.templ:106
+#: internal/sitecookies/x-sitecookies.templ:236
 msgid "Cancel"
 msgstr "取消"
 
 #: internal/admin/x-users.templ:91 internal/admin/x-users.templ:130
-#: internal/auth/onboarding/x-onboarding.templ:26
-#: internal/bookmarks/importer/x-forms.templ:284
+#: internal/auth/onboarding/x-onboarding.templ:26 internal/bookmarks/importer/x-forms.templ:284
 #: internal/profile/x-profile.templ:42
 msgid "Username"
 msgstr "用户名"
 
 #: internal/admin/x-users.templ:97 internal/admin/x-users.templ:137
-#: internal/auth/onboarding/x-onboarding.templ:39
-#: internal/auth/signin/x-auth.templ:137
+#: internal/auth/onboarding/x-onboarding.templ:39 internal/auth/signin/x-auth.templ:137
 msgid "Email address"
 msgstr "电子邮件地址"
 
@@ -290,9 +282,8 @@ msgid "Group"
 msgstr "组"
 
 #: internal/admin/x-users.templ:107 internal/admin/x-users.templ:150
-#: internal/auth/onboarding/x-onboarding.templ:31
-#: internal/auth/signin/x-auth.templ:61
-#: internal/bookmarks/importer/x-forms.templ:289
+#: internal/auth/onboarding/x-onboarding.templ:31 internal/auth/signin/x-auth.templ:61
+#: internal/bookmarks/importer/x-forms.templ:289 internal/bookmarks/routes/x-folders.templ:176
 msgid "Password"
 msgstr "密码"
 
@@ -308,14 +299,11 @@ msgstr "用户信息"
 msgid "will not change if empty"
 msgstr "如果为空，则不会更改"
 
-#: internal/admin/x-users.templ:158
-#: internal/bookmarks/routes/x-bookmark.templ:238
-#: internal/bookmarks/routes/x-collections.templ:138
-#: internal/bookmarks/routes/x-collections.templ:232
-#: internal/bookmarks/routes/x-components.templ:49
-#: internal/bookmarks/routes/x-components.templ:181
-#: internal/bookmarks/routes/x-components.templ:186
-#: internal/profile/x-profile.templ:105 internal/profile/x-security.templ:41
+#: internal/admin/x-users.templ:158 internal/bookmarks/routes/x-bookmark.templ:249
+#: internal/bookmarks/routes/x-bookmark.templ:451 internal/bookmarks/routes/x-collections.templ:138
+#: internal/bookmarks/routes/x-collections.templ:232 internal/bookmarks/routes/x-components.templ:112
+#: internal/bookmarks/routes/x-components.templ:297 internal/bookmarks/routes/x-components.templ:302
+#: internal/profile/x-profile.templ:142 internal/profile/x-security.templ:41
 #: internal/profile/x-tokens.templ:153
 msgid "Save"
 msgstr "保存"
@@ -429,8 +417,8 @@ msgstr "设备已连接！"
 msgid "Signed in as: <strong>%s</strong>"
 msgstr "目前的登录身份：<strong>%s</strong>"
 
-#: internal/auth/oauth2/x-oauth.templ:106
-#: internal/dashboard/x-dashboard.templ:97 internal/profile/x-profile.templ:32
+#: internal/auth/oauth2/x-oauth.templ:106 internal/dashboard/x-dashboard.templ:97
+#: internal/profile/x-profile.templ:32
 msgid "Sign out"
 msgstr "登出"
 
@@ -455,10 +443,9 @@ msgstr "查看权限"
 msgid "Application information"
 msgstr "应用程序信息"
 
-#: internal/auth/oauth2/x-oauth.templ:134
-#: internal/bookmarks/routes/x-collections.templ:131
-#: internal/bookmarks/routes/x-collections.templ:226
-#: internal/profile/x-tokens.templ:128
+#: internal/auth/oauth2/x-oauth.templ:134 internal/bookmarks/routes/x-collections.templ:131
+#: internal/bookmarks/routes/x-collections.templ:226 internal/bookmarks/routes/x-folders.templ:28
+#: internal/bookmarks/routes/x-folders.templ:89 internal/profile/x-tokens.templ:128
 msgid "Name"
 msgstr "名称"
 
@@ -478,8 +465,7 @@ msgstr "授权"
 msgid "Deny"
 msgstr "拒绝"
 
-#: internal/auth/onboarding/x-onboarding.templ:17
-#: internal/bookmarks/routes/x-bookmark-list.templ:235
+#: internal/auth/onboarding/x-onboarding.templ:17 internal/bookmarks/routes/x-bookmark-list.templ:309
 #: internal/dashboard/x-dashboard.templ:113
 msgid "Welcome to Readeck!"
 msgstr "欢迎使用 Readeck！"
@@ -488,8 +474,8 @@ msgstr "欢迎使用 Readeck！"
 msgid "We're delighted to have you on board; one more step and you're good to go."
 msgstr "我们很高兴您能加入我们，还有一步就完成了。"
 
-#: internal/auth/onboarding/x-onboarding.templ:35
-#: internal/auth/signin/x-auth.templ:174 internal/profile/x-security.templ:37
+#: internal/auth/onboarding/x-onboarding.templ:35 internal/auth/signin/x-auth.templ:174
+#: internal/profile/x-security.templ:37
 msgid "must be at least 8 characters long"
 msgstr "长度不得少于 8 个字符"
 
@@ -502,7 +488,8 @@ msgid ""
 "\n"
 "\t\t\t\t\t\tYour email address is optional and will never leave this installation.\n"
 "\t\t\t\t\t\tIt will never be collected, transferred or sold.\n"
-"\t\t\t\t\t\tIt will <strong>only</strong> be used, should you need it, for password recovery and internal notifications.\n"
+"\t\t\t\t\t\tIt will <strong>only</strong> be used, should you need it, for password recovery and "
+"internal notifications.\n"
 "\t\t\t\t\t"
 msgstr ""
 "\n"
@@ -519,7 +506,7 @@ msgstr "完成安装"
 msgid "Invalid user and/or password"
 msgstr "用户和/或密码无效"
 
-#: internal/auth/signin/http.go:185 internal/profile/forms.go:228
+#: internal/auth/signin/http.go:185 internal/profile/forms.go:273
 msgid "Invalid code"
 msgstr "无效代码"
 
@@ -737,93 +724,80 @@ msgstr ""
 "\n"
 "这是您的电子书：**%s**\n"
 
-#: internal/bookmarks/converter/x-atom.templ:22
-#: internal/bookmarks/routes/x-bookmark-list.templ:497
-#: internal/bookmarks/routes/x-sidebar.templ:257
+#: internal/bookmarks/converter/x-atom.templ:22 internal/bookmarks/routes/x-bookmark-list.templ:653
+#: internal/bookmarks/routes/x-sidebar.templ:371
 msgid "no site name"
 msgstr "没有网站名称"
 
-#: internal/bookmarks/converter/x-atom.templ:25
-#: internal/bookmarks/converter/x-email.templ:30
-#: internal/bookmarks/converter/x-epub.templ:51
-#: internal/bookmarks/converter/x-html-public.templ:182
-#: internal/bookmarks/routes/x-sidebar.templ:280
+#: internal/bookmarks/converter/x-atom.templ:25 internal/bookmarks/converter/x-email.templ:30
+#: internal/bookmarks/converter/x-epub.templ:51 internal/bookmarks/converter/x-html-public.templ:183
+#: internal/bookmarks/routes/x-sidebar.templ:394
 #, python-format
 msgid "Published on %s"
 msgstr "发布于 %s"
 
-#: internal/bookmarks/converter/x-atom.templ:28
-#: internal/bookmarks/converter/x-email.templ:33
-#: internal/bookmarks/converter/x-epub.templ:54
-#: internal/bookmarks/converter/x-html-public.templ:186
-#: internal/bookmarks/routes/x-sidebar.templ:285
+#: internal/bookmarks/converter/x-atom.templ:28 internal/bookmarks/converter/x-email.templ:33
+#: internal/bookmarks/converter/x-epub.templ:54 internal/bookmarks/converter/x-html-public.templ:187
+#: internal/bookmarks/routes/x-sidebar.templ:399
 #, python-format
 msgid "By %s"
 msgstr "作者 %s"
 
-#: internal/bookmarks/converter/x-atom.templ:32
-#: internal/bookmarks/converter/x-email.templ:37
-#: internal/bookmarks/converter/x-epub.templ:58
-#: internal/bookmarks/converter/x-html-public.templ:195
-#: internal/bookmarks/routes/x-sidebar.templ:305
+#: internal/bookmarks/converter/x-atom.templ:32 internal/bookmarks/converter/x-email.templ:37
+#: internal/bookmarks/converter/x-epub.templ:58 internal/bookmarks/converter/x-html-public.templ:196
+#: internal/bookmarks/routes/x-sidebar.templ:419
 #, python-format
 msgid "About %d minute read"
 msgid_plural "About %d minutes read"
 msgstr[0] "阅读约需 %d 分钟"
 
-#: internal/bookmarks/converter/x-atom.templ:42
-#: internal/bookmarks/converter/x-email.templ:42
-#: internal/bookmarks/converter/x-epub.templ:63
-#: internal/bookmarks/converter/x-html-public.templ:216
-#: internal/bookmarks/routes/x-bookmark.templ:311
-#: internal/bookmarks/routes/x-components.templ:164
-#: internal/bookmarks/routes/x-components.templ:208
-#: internal/bookmarks/routes/x-filters.templ:36
+#: internal/bookmarks/converter/x-atom.templ:42 internal/bookmarks/converter/x-email.templ:42
+#: internal/bookmarks/converter/x-epub.templ:63 internal/bookmarks/converter/x-html-public.templ:217
+#: internal/bookmarks/routes/x-bookmark.templ:536 internal/bookmarks/routes/x-components.templ:280
+#: internal/bookmarks/routes/x-components.templ:324 internal/bookmarks/routes/x-filters.templ:36
 msgid "Note"
 msgstr "笔记"
 
-#: internal/bookmarks/converter/x-epub.templ:83
-#: internal/bookmarks/converter/x-html-public.templ:252
+#: internal/bookmarks/converter/x-epub.templ:83 internal/bookmarks/converter/x-html-public.templ:253
 msgid "Notes"
 msgstr "笔记"
 
-#: internal/bookmarks/converter/x-html-public.templ:31
+#: internal/bookmarks/converter/x-html-public.templ:32
 msgid "Shared link"
 msgstr "分享链接"
 
-#: internal/bookmarks/converter/x-html-public.templ:92
+#: internal/bookmarks/converter/x-html-public.templ:93
 #, python-format
 msgid "Saved with %s"
 msgstr "使用 %s 保存"
 
-#: internal/bookmarks/converter/x-html-public.templ:118
+#: internal/bookmarks/converter/x-html-public.templ:119
 msgid "Page not found"
 msgstr "未找到页面"
 
-#: internal/bookmarks/converter/x-html-public.templ:120
+#: internal/bookmarks/converter/x-html-public.templ:121
 msgid "Page has expired"
 msgstr "页面已过期"
 
-#: internal/bookmarks/converter/x-html-public.templ:148
+#: internal/bookmarks/converter/x-html-public.templ:149
 msgid "Change theme"
 msgstr "更改主题"
 
-#: internal/bookmarks/converter/x-html-public.templ:200
+#: internal/bookmarks/converter/x-html-public.templ:201
 msgid "Shared by %[1]s with %[2]s"
 msgstr "由 %[1]s 与 %[2]s 分享"
 
-#: internal/bookmarks/importer/browser.go:56
-#: internal/bookmarks/routes/x-import.templ:36
+#: internal/bookmarks/importer/browser.go:56 internal/bookmarks/routes/x-import.templ:36
 #: internal/profile/x-export.templ:22
 msgid "Browser Bookmarks"
 msgstr "浏览器书签"
 
-#: internal/bookmarks/importer/browser.go:77
+#: internal/bookmarks/importer/browser.go:77 internal/bookmarks/importer/htmlpage.go:111
+#: internal/bookmarks/importer/htmlpage.go:121
 msgid "Unable to read HTML content"
 msgstr "无法读取 HTML 内容"
 
-#: internal/bookmarks/importer/csv.go:57
-#: internal/bookmarks/routes/x-import.templ:43
+#: internal/bookmarks/importer/csv.go:57 internal/bookmarks/routes/x-import.templ:50
 #: internal/profile/x-export.templ:29
 msgid "CSV File"
 msgstr "CSV 文件"
@@ -832,7 +806,15 @@ msgstr "CSV 文件"
 msgid "GoodLinks Export File"
 msgstr "GoodLinks 导出文件"
 
-#: internal/bookmarks/importer/importer.go:50
+#: internal/bookmarks/importer/htmlpage.go:90 internal/bookmarks/routes/x-import.templ:43
+msgid "Saved HTML Page"
+msgstr "已保存的 HTML 页面"
+
+#: internal/bookmarks/importer/htmlpage.go:115
+msgid "This file is too large. The limit is 64 MB."
+msgstr "文件过大，上限为 64 MB。"
+
+#: internal/bookmarks/importer/importer.go:51
 msgid "Empty or invalid import file"
 msgstr "导入文件为空或无效"
 
@@ -844,8 +826,7 @@ msgstr "Pinboard JSON 备份文件"
 msgid "Readwise Reader CSV"
 msgstr "Readwise Reader CSV 文件"
 
-#: internal/bookmarks/importer/text.go:24
-#: internal/bookmarks/routes/x-import.templ:85
+#: internal/bookmarks/importer/text.go:24 internal/bookmarks/routes/x-import.templ:92
 msgid "Text File"
 msgstr "文本文件"
 
@@ -861,13 +842,11 @@ msgstr "无效的凭据"
 msgid "No access token found"
 msgstr "未找到访问令牌"
 
-#: internal/bookmarks/importer/x-forms.templ:21
-#: internal/dashboard/x-dashboard.templ:66
+#: internal/bookmarks/importer/x-forms.templ:21 internal/dashboard/x-dashboard.templ:66
 msgid "Import Bookmarks"
 msgstr "导入书签"
 
-#: internal/bookmarks/importer/x-forms.templ:32
-#: internal/bookmarks/importer/x-forms.templ:209
+#: internal/bookmarks/importer/x-forms.templ:32 internal/bookmarks/importer/x-forms.templ:209
 #: internal/profile/x-import.templ:21
 msgid "File"
 msgstr "文件"
@@ -876,8 +855,7 @@ msgstr "文件"
 msgid "Options"
 msgstr "选项"
 
-#: internal/bookmarks/importer/x-forms.templ:44
-#: internal/bookmarks/routes/x-filters.templ:35
+#: internal/bookmarks/importer/x-forms.templ:44 internal/bookmarks/routes/x-filters.templ:35
 #: internal/bookmarks/routes/x-labels.templ:57
 msgid "Label"
 msgstr "标签"
@@ -981,8 +959,7 @@ msgstr "字段"
 msgid "Alias"
 msgstr "别名"
 
-#: internal/bookmarks/importer/x-forms.templ:121
-#: internal/bookmarks/routes/x-bookmark.templ:274
+#: internal/bookmarks/importer/x-forms.templ:121 internal/bookmarks/routes/x-bookmark.templ:488
 msgid "Description"
 msgstr "描述"
 
@@ -1035,8 +1012,7 @@ msgstr "从 Pinboard JSON 备份文件导入链接"
 msgid "Upload a JSON file obtained from your Pinboard account."
 msgstr "上传从 Pinboard 账号获得的 JSON 文件。"
 
-#: internal/bookmarks/importer/x-forms.templ:197
-#: internal/bookmarks/routes/x-import.templ:72
+#: internal/bookmarks/importer/x-forms.templ:197 internal/bookmarks/routes/x-import.templ:79
 msgid "Import your Pocket Articles"
 msgstr "导入 Pocket 文章"
 
@@ -1102,8 +1078,7 @@ msgstr "通过电子邮件转发到 Readwise Reader 的文章，"
 msgid "Uploaded documents such as PDFs or EPUB."
 msgstr "已上传的文档，例如 PDF 或 EPUB。"
 
-#: internal/bookmarks/importer/x-forms.templ:247
-#: internal/bookmarks/routes/x-import.templ:86
+#: internal/bookmarks/importer/x-forms.templ:247 internal/bookmarks/routes/x-import.templ:93
 msgid "Import Links from a Text File"
 msgstr "从文本文件导入链接"
 
@@ -1119,8 +1094,7 @@ msgstr ""
 "\t\t\t\t将获取所有链接并将其保存在书签列表中。\n"
 "\t\t\t"
 
-#: internal/bookmarks/importer/x-forms.templ:260
-#: internal/bookmarks/routes/x-import.templ:93
+#: internal/bookmarks/importer/x-forms.templ:260 internal/bookmarks/routes/x-import.templ:100
 msgid "Import your Wallabag Articles"
 msgstr "导入 Wallabag 文章"
 
@@ -1158,84 +1132,260 @@ msgstr "客户端 ID"
 msgid "Client Secret"
 msgstr "客户端密钥"
 
-#: internal/bookmarks/routes/forms_bookmarks.go:170
-#: internal/bookmarks/routes/forms_bookmarks.go:188
+#: internal/bookmarks/importer/x-htmlpage.templ:15
+msgid "Import a saved HTML page"
+msgstr "导入已保存的 HTML 页面"
+
+#: internal/bookmarks/importer/x-htmlpage.templ:18
+msgid ""
+"Upload a page saved with your browser (Save page as…). Readeck turns the file into a single "
+"bookmark and does not fetch the page again."
+msgstr "上传通过浏览器“另存为…”保存的网页文件。Readeck 会将其直接转为单条书签，不会重新抓取原网页。"
+
+#: internal/bookmarks/importer/x-htmlpage.templ:21
+msgid ""
+"This is different from Browser Bookmarks: that importer reads a bookmarks export and fetches "
+"every link."
+msgstr "此功能不同于“浏览器书签”导入：后者会读取书签导出文件并逐个抓取链接。"
+
+#: internal/bookmarks/importer/x-htmlpage.templ:27
+msgid "Original page URL (optional)"
+msgstr "原始页面 URL（可选）"
+
+#: internal/bookmarks/importer/x-htmlpage.templ:29
+msgid ""
+"Used to resolve relative pictures and to avoid duplicates. Leave empty to use the canonical URL "
+"in the file."
+msgstr "用于解析相对路径图片并避免重复导入。留空则自动使用文件中的规范 URL。"
+
+#: internal/bookmarks/routes/ai.go:95 internal/bookmarks/routes/ai_list.go:54
+msgid "AI is not configured."
+msgstr "尚未配置 AI 服务。"
+
+#: internal/bookmarks/routes/ai.go:102 internal/bookmarks/routes/ai.go:107
+msgid "Could not read the saved article."
+msgstr "无法读取已保存的文章内容。"
+
+#: internal/bookmarks/routes/ai.go:113
+msgid "There is no text to clean."
+msgstr "没有可整理的正文内容。"
+
+#: internal/bookmarks/routes/ai.go:145
+msgid "This article has no images."
+msgstr "这篇文章没有图片。"
+
+#: internal/bookmarks/routes/ai.go:156 internal/bookmarks/routes/ai.go:177
+#: internal/bookmarks/routes/ai.go:193 internal/bookmarks/routes/ai.go:222
+#, python-format
+msgid "AI cleanup failed: %s"
+msgstr "AI 处理失败：%s"
+
+#: internal/bookmarks/routes/ai.go:168
+msgid "Please enter an instruction for AI first."
+msgstr "请先输入想让 AI 执行的指令。"
+
+#: internal/bookmarks/routes/ai.go:198 internal/bookmarks/routes/ai_list.go:140
+msgid "AI did not return any labels."
+msgstr "AI 没有返回任何标签。"
+
+#: internal/bookmarks/routes/ai.go:207
+msgid "Could not save labels."
+msgstr "无法保存标签。"
+
+#: internal/bookmarks/routes/ai.go:214
+#, python-format
+msgid "Labels added: %s"
+msgstr "已添加标签：%s"
+
+#: internal/bookmarks/routes/ai.go:241
+msgid "AI returned an empty article."
+msgstr "AI 返回了空白文章。"
+
+#: internal/bookmarks/routes/ai.go:248
+msgid "Could not save the cleaned article."
+msgstr "无法保存整理后的文章。"
+
+#: internal/bookmarks/routes/ai.go:278
+msgid "The article was cleaned but the bookmark could not be updated."
+msgstr "文章已整理完成，但书签元数据更新失败。"
+
+#: internal/bookmarks/routes/ai.go:288
+msgid "AI cleanup finished."
+msgstr "AI 整理已完成。"
+
+#: internal/bookmarks/routes/ai_list.go:64
+msgid "Please enter a question."
+msgstr "请先输入问题。"
+
+#: internal/bookmarks/routes/ai_list.go:70
+msgid "No bookmarks available in the current list."
+msgstr "当前列表没有可用的书签。"
+
+#: internal/bookmarks/routes/ai_list.go:182
+msgid "AI returned no content."
+msgstr "AI 没有返回内容。"
+
+#: internal/bookmarks/routes/cover.go:82
+msgid "Choose an image file or enter an image URL."
+msgstr "请选择图片文件或输入图片 URL。"
+
+#: internal/bookmarks/routes/cover.go:86
+msgid "The cover was updated."
+msgstr "封面已更新。"
+
+#: internal/bookmarks/routes/cover.go:109 internal/bookmarks/routes/cover.go:141
+#: internal/bookmarks/routes/cover.go:150
+msgid "This image is too large."
+msgstr "图片文件过大。"
+
+#: internal/bookmarks/routes/cover.go:117
+msgid "Enter a valid image URL."
+msgstr "请输入有效的图片 URL。"
+
+#: internal/bookmarks/routes/cover.go:128 internal/bookmarks/routes/cover.go:133
+#: internal/bookmarks/routes/cover.go:138
+msgid "Unable to download this image."
+msgstr "无法下载该图片。"
+
+#: internal/bookmarks/routes/cover.go:155 internal/bookmarks/routes/cover.go:160
+#: internal/bookmarks/routes/cover.go:164
+msgid "Unable to read this image. Use a JPEG, PNG, GIF, WebP, BMP or TIFF file."
+msgstr "无法读取该图片，请使用 JPEG、PNG、GIF、WebP、BMP 或 TIFF 格式。"
+
+#: internal/bookmarks/routes/folders.go:47 internal/bookmarks/routes/x-folders.templ:80
+#: internal/bookmarks/routes/x-folders.templ:81 internal/profile/x-base.templ:53
+msgid "Folder settings"
+msgstr "文件夹设置"
+
+#: internal/bookmarks/routes/folders.go:62
+msgid "Could not create the folder."
+msgstr "无法创建文件夹。"
+
+#: internal/bookmarks/routes/folders.go:64
+msgid "Folder created."
+msgstr "文件夹已创建。"
+
+#: internal/bookmarks/routes/folders.go:73
+msgid "Could not rename the folder."
+msgstr "无法重命名文件夹。"
+
+#: internal/bookmarks/routes/folders.go:75
+msgid "Folder renamed."
+msgstr "文件夹已重命名。"
+
+#: internal/bookmarks/routes/folders.go:84
+msgid "Unlock the folder before deleting it."
+msgstr "请先解锁该文件夹后再删除。"
+
+#: internal/bookmarks/routes/folders.go:89
+msgid "Could not delete the folder."
+msgstr "无法删除文件夹。"
+
+#: internal/bookmarks/routes/folders.go:91
+msgid "Folder deleted; its bookmarks were moved to the root."
+msgstr "文件夹已删除，其中书签已移回根目录。"
+
+#: internal/bookmarks/routes/folders.go:100
+#, python-format
+msgid "Could not lock the folder: %s"
+msgstr "无法锁定文件夹：%s"
+
+#: internal/bookmarks/routes/folders.go:103
+msgid "Folder locked."
+msgstr "文件夹已锁定。"
+
+#: internal/bookmarks/routes/folders.go:112 internal/bookmarks/routes/folders.go:136
+msgid "Wrong password."
+msgstr "密码错误。"
+
+#: internal/bookmarks/routes/folders.go:127
+msgid "Folder unlocked for this session."
+msgstr "已在当前会话中解锁该文件夹。"
+
+#: internal/bookmarks/routes/folders.go:138
+msgid "Could not remove the folder lock."
+msgstr "无法移除文件夹锁。"
+
+#: internal/bookmarks/routes/folders.go:141
+msgid "Folder lock removed."
+msgstr "已移除文件夹锁。"
+
+#: internal/bookmarks/routes/forms_bookmarks.go:184 internal/bookmarks/routes/forms_bookmarks.go:202
 msgid "Unable to process input data"
 msgstr "无法处理输入数据"
 
-#: internal/bookmarks/routes/forms_bookmarks.go:279
+#: internal/bookmarks/routes/forms_bookmarks.go:294
 msgid "invalid language code"
 msgstr "无效语言代码"
 
-#: internal/bookmarks/routes/forms_bookmarks.go:284
+#: internal/bookmarks/routes/forms_bookmarks.go:299
 msgid "Left to right"
 msgstr "从左至右"
 
-#: internal/bookmarks/routes/forms_bookmarks.go:285
+#: internal/bookmarks/routes/forms_bookmarks.go:300
 msgid "Right to left"
 msgstr "从右至左"
 
-#: internal/bookmarks/routes/forms_bookmarks.go:626
+#: internal/bookmarks/routes/forms_bookmarks.go:654
 msgctxt "sort"
 msgid "Added, most recent first"
 msgstr "最近添加"
 
-#: internal/bookmarks/routes/forms_bookmarks.go:627
+#: internal/bookmarks/routes/forms_bookmarks.go:655
 msgctxt "sort"
 msgid "Added, oldest first"
 msgstr "最早添加"
 
-#: internal/bookmarks/routes/forms_bookmarks.go:628
+#: internal/bookmarks/routes/forms_bookmarks.go:656
 msgctxt "sort"
 msgid "Published, most recent first"
 msgstr "最近发布"
 
-#: internal/bookmarks/routes/forms_bookmarks.go:629
+#: internal/bookmarks/routes/forms_bookmarks.go:657
 msgctxt "sort"
 msgid "Published, oldest first"
 msgstr "最早发布"
 
-#: internal/bookmarks/routes/forms_bookmarks.go:630
+#: internal/bookmarks/routes/forms_bookmarks.go:658
 msgctxt "sort"
 msgid "Title, A to Z"
 msgstr "标题，A 到 Z"
 
-#: internal/bookmarks/routes/forms_bookmarks.go:631
+#: internal/bookmarks/routes/forms_bookmarks.go:659
 msgctxt "sort"
 msgid "Title, Z to A"
 msgstr "标题，Z 到 A"
 
-#: internal/bookmarks/routes/forms_bookmarks.go:632
+#: internal/bookmarks/routes/forms_bookmarks.go:660
 msgctxt "sort"
 msgid "Site Name, A to Z"
 msgstr "网站名称，A 到 Z"
 
-#: internal/bookmarks/routes/forms_bookmarks.go:633
+#: internal/bookmarks/routes/forms_bookmarks.go:661
 msgctxt "sort"
 msgid "Site Name, Z to A"
 msgstr "网站名称，Z 到 A"
 
-#: internal/bookmarks/routes/forms_bookmarks.go:634
+#: internal/bookmarks/routes/forms_bookmarks.go:662
 msgctxt "sort"
 msgid "Duration, shortest first"
 msgstr "耗时最短"
 
-#: internal/bookmarks/routes/forms_bookmarks.go:635
+#: internal/bookmarks/routes/forms_bookmarks.go:663
 msgctxt "sort"
 msgid "Duration, longest first"
 msgstr "耗时最长"
 
-#: internal/bookmarks/routes/forms_bookmarks.go:636
+#: internal/bookmarks/routes/forms_bookmarks.go:664
 msgctxt "sort"
 msgid "Random"
 msgstr "随机"
 
-#: internal/bookmarks/routes/forms_bookmarks.go:742
-#: internal/bookmarks/routes/forms_filters.go:53
+#: internal/bookmarks/routes/forms_bookmarks.go:770 internal/bookmarks/routes/forms_filters.go:53
 msgid "Article"
 msgstr "文章"
 
-#: internal/bookmarks/routes/forms_bookmarks.go:743
+#: internal/bookmarks/routes/forms_bookmarks.go:771
 msgid "E-Book"
 msgstr "电子书"
 
@@ -1243,7 +1393,7 @@ msgstr "电子书"
 msgid "Picture"
 msgstr "图片"
 
-#: internal/bookmarks/routes/forms_filters.go:55
+#: internal/bookmarks/routes/forms_filters.go:55 internal/bookmarks/routes/x-components.templ:55
 msgid "Video"
 msgstr "视频"
 
@@ -1290,61 +1440,69 @@ msgstr "收藏集电子书 - %s"
 msgid "Browse collection: %s"
 msgstr "浏览收藏集：%s"
 
-#: internal/bookmarks/routes/views_bookmarks.go:90
+#: internal/bookmarks/routes/views_bookmarks.go:92
 msgid "All your Bookmarks"
 msgstr "全部书签"
 
-#: internal/bookmarks/routes/views_bookmarks.go:94
+#: internal/bookmarks/routes/views_bookmarks.go:96
 msgid "Bookmark Search"
 msgstr "书签搜索"
 
-#: internal/bookmarks/routes/views_bookmarks.go:98
-#: internal/dashboard/x-dashboard.templ:142 internal/opds/http.go:60
+#: internal/bookmarks/routes/views_bookmarks.go:100 internal/dashboard/x-dashboard.templ:142
+#: internal/opds/http.go:60
 msgid "Unread Bookmarks"
 msgstr "未读书签"
 
-#: internal/bookmarks/routes/views_bookmarks.go:100 internal/opds/http.go:64
+#: internal/bookmarks/routes/views_bookmarks.go:102 internal/opds/http.go:64
 msgid "Archived Bookmarks"
 msgstr "已归档书签"
 
-#: internal/bookmarks/routes/views_bookmarks.go:102 internal/opds/http.go:68
+#: internal/bookmarks/routes/views_bookmarks.go:104 internal/opds/http.go:68
 msgid "Favorite Bookmarks"
 msgstr "已收藏书签"
 
-#: internal/bookmarks/routes/views_bookmarks.go:104
-#: internal/bookmarks/routes/x-base.templ:61
+#: internal/bookmarks/routes/views_bookmarks.go:106 internal/bookmarks/routes/x-base.templ:61
 #: internal/dashboard/x-dashboard.templ:148
 msgid "Articles"
 msgstr "文章"
 
-#: internal/bookmarks/routes/views_bookmarks.go:106
-#: internal/bookmarks/routes/x-base.templ:69
-#: internal/dashboard/x-dashboard.templ:152
+#: internal/bookmarks/routes/views_bookmarks.go:108 internal/bookmarks/routes/x-base.templ:69
+#: internal/bookmarks/routes/x-components.templ:57 internal/dashboard/x-dashboard.templ:152
 msgid "Pictures"
 msgstr "图片"
 
-#: internal/bookmarks/routes/views_bookmarks.go:108
-#: internal/bookmarks/routes/x-base.templ:65
+#: internal/bookmarks/routes/views_bookmarks.go:110 internal/bookmarks/routes/x-base.templ:65
 #: internal/dashboard/x-dashboard.templ:150
 msgid "Videos"
 msgstr "视频"
 
-#: internal/bookmarks/routes/views_bookmarks.go:299
+#: internal/bookmarks/routes/views_bookmarks.go:310
 msgid "Bookmark updated"
 msgstr "书签已更新"
 
-#: internal/bookmarks/routes/views_bookmarks.go:322
+#: internal/bookmarks/routes/views_bookmarks.go:333
 msgid "Update"
 msgstr "更新"
 
-#: internal/bookmarks/routes/views_bookmarks.go:342
-#: internal/bookmarks/routes/x-bookmark.templ:245
+#: internal/bookmarks/routes/views_bookmarks.go:353
+msgid "Unable to save the content"
+msgstr "正文保存失败"
+
+#: internal/bookmarks/routes/views_bookmarks.go:367
+msgid "Content updated"
+msgstr "正文已保存"
+
+#: internal/bookmarks/routes/views_bookmarks.go:386 internal/bookmarks/routes/x-bookmark.templ:257
+#: internal/bookmarks/routes/x-sidebar.templ:240
+msgid "Edit content"
+msgstr "编辑正文"
+
+#: internal/bookmarks/routes/views_bookmarks.go:407 internal/bookmarks/routes/x-bookmark.templ:459
 msgid "Share link"
 msgstr "分享链接"
 
 # | msgid "Share by Link"
-#: internal/bookmarks/routes/views_bookmarks.go:372
-#: internal/bookmarks/routes/x-bookmark.templ:252
+#: internal/bookmarks/routes/views_bookmarks.go:438 internal/bookmarks/routes/x-bookmark.templ:466
 msgid "Share by email"
 msgstr "通过电子邮件分享"
 
@@ -1356,11 +1514,9 @@ msgstr "收藏集已创建。"
 msgid "Collection updated."
 msgstr "收藏集已更新。"
 
-#: internal/bookmarks/routes/views_import.go:24
-#: internal/bookmarks/routes/views_import.go:37
-#: internal/bookmarks/routes/views_import.go:69
-#: internal/bookmarks/routes/x-import.templ:175 internal/profile/views.go:372
-#: internal/profile/x-base.templ:59 internal/profile/x-import.templ:13
+#: internal/bookmarks/routes/views_import.go:24 internal/bookmarks/routes/views_import.go:37
+#: internal/bookmarks/routes/views_import.go:69 internal/bookmarks/routes/x-import.templ:182
+#: internal/profile/views.go:377 internal/profile/x-base.templ:73 internal/profile/x-import.templ:13
 #: internal/profile/x-import.templ:41
 msgid "Import"
 msgstr "导入"
@@ -1380,7 +1536,8 @@ msgstr "您还没有任何高亮。"
 #: internal/bookmarks/routes/x-annotations.templ:22
 msgid ""
 "\n"
-"\t\t\t\t\t\t\tOnce you start highlighting parts of your saved articles, they will appear on this page\n"
+"\t\t\t\t\t\t\tOnce you start highlighting parts of your saved articles, they will appear on this "
+"page\n"
 "\t\t\t\t\t\t\tfor you to easily find them.\n"
 "\t\t\t\t\t\t"
 msgstr ""
@@ -1398,8 +1555,7 @@ msgstr "阅读<a class=\"%s\" href=\"%s\">文档</a>中有关高亮的更多信�
 msgid "search in bookmarks"
 msgstr "在书签中搜索"
 
-#: internal/bookmarks/routes/x-base.templ:31
-#: internal/bookmarks/routes/x-filters.templ:22
+#: internal/bookmarks/routes/x-base.templ:31 internal/bookmarks/routes/x-filters.templ:22
 msgid "Search"
 msgstr "搜索"
 
@@ -1411,207 +1567,295 @@ msgstr "全部"
 msgid "Unread"
 msgstr "未读"
 
-#: internal/bookmarks/routes/x-base.templ:53
+#: internal/bookmarks/routes/x-base.templ:53 internal/bookmarks/routes/x-bookmark-list.templ:559
 msgid "Archive"
 msgstr "归档"
 
-#: internal/bookmarks/routes/x-base.templ:55
-#: internal/dashboard/x-dashboard.templ:144
+#: internal/bookmarks/routes/x-base.templ:55 internal/dashboard/x-dashboard.templ:144
 msgid "Favorites"
 msgstr "收藏"
 
-#: internal/bookmarks/routes/x-base.templ:76
-#: internal/bookmarks/routes/x-labels.templ:73
-#: internal/bookmarks/routes/x-sidebar.templ:320
+#: internal/bookmarks/routes/x-base.templ:76 internal/bookmarks/routes/x-labels.templ:73
+#: internal/bookmarks/routes/x-sidebar.templ:73 internal/bookmarks/routes/x-sidebar.templ:434
 #: internal/dashboard/x-dashboard.templ:62
 msgid "Labels"
 msgstr "标签"
 
-#: internal/bookmarks/routes/x-base.templ:78
-#: internal/bookmarks/routes/x-sidebar.templ:406
+#: internal/bookmarks/routes/x-base.templ:78 internal/bookmarks/routes/x-folders.templ:14
+#: internal/bookmarks/routes/x-folders.templ:19 internal/bookmarks/routes/x-folders.templ:44
+msgid "Folders"
+msgstr "文件夹"
+
+#: internal/bookmarks/routes/x-base.templ:80 internal/bookmarks/routes/x-sidebar.templ:520
 #: internal/dashboard/x-dashboard.templ:63
 msgid "Highlights"
 msgstr "高亮"
 
-#: internal/bookmarks/routes/x-base.templ:80
-#: internal/bookmarks/routes/x-collections.templ:256
+#: internal/bookmarks/routes/x-base.templ:82 internal/bookmarks/routes/x-collections.templ:256
 #: internal/dashboard/x-dashboard.templ:64
 msgid "Collections"
 msgstr "收藏集"
 
-#: internal/bookmarks/routes/x-base.templ:95
+#: internal/bookmarks/routes/x-base.templ:97
 msgid "Did you know?"
 msgstr "您知道吗？"
 
-#: internal/bookmarks/routes/x-base.templ:103
-#: internal/bookmarks/routes/x-bookmark-list.templ:258
-#: internal/bookmarks/routes/x-sidebar.templ:56
-#: internal/dashboard/x-dashboard.templ:251
+#: internal/bookmarks/routes/x-base.templ:105 internal/bookmarks/routes/x-bookmark-list.templ:332
+#: internal/bookmarks/routes/x-sidebar.templ:112 internal/dashboard/x-dashboard.templ:251
 msgid "Learn more"
 msgstr "了解更多"
 
-#: internal/bookmarks/routes/x-base.templ:114
+#: internal/bookmarks/routes/x-base.templ:116
 msgid "Don't remind me"
 msgstr "不再提醒"
 
-#: internal/bookmarks/routes/x-bookmark-list.templ:71
-#: internal/bookmarks/routes/x-bookmark-list.templ:117
-#: internal/bookmarks/routes/x-bookmark-list.templ:120
-#: internal/bookmarks/routes/x-collections.templ:206
-#: internal/bookmarks/routes/x-collections.templ:209
+#: internal/bookmarks/routes/x-bookmark-list.templ:72
+#: internal/bookmarks/routes/x-bookmark-list.templ:136
+#: internal/bookmarks/routes/x-bookmark-list.templ:139
+#: internal/bookmarks/routes/x-collections.templ:206 internal/bookmarks/routes/x-collections.templ:209
 msgid "Filters"
 msgstr "筛选器"
 
-#: internal/bookmarks/routes/x-bookmark-list.templ:86
+#: internal/bookmarks/routes/x-bookmark-list.templ:78
+#: internal/bookmarks/routes/x-bookmark-list.templ:181 internal/bookmarks/routes/x-sidebar.templ:50
+msgid "AI assistant"
+msgstr "AI 助手"
+
+#: internal/bookmarks/routes/x-bookmark-list.templ:94
 msgid "Import bookmarks"
 msgstr "导入书签"
 
-#: internal/bookmarks/routes/x-bookmark-list.templ:97
+#: internal/bookmarks/routes/x-bookmark-list.templ:105
 msgid "Your search query yielded <strong>no results</strong>."
 msgstr "您的搜索查询<strong>没有结果</strong>。"
 
-#: internal/bookmarks/routes/x-bookmark-list.templ:99
+#: internal/bookmarks/routes/x-bookmark-list.templ:107
 #, python-format
 msgid "Your search query yielded <strong>%d result</strong>."
 msgid_plural "Your search query yielded <strong>%d results</strong>."
 msgstr[0] "您的搜索查询得到 <strong>%d 个结果</strong>。"
 
-#: internal/bookmarks/routes/x-bookmark-list.templ:130
+#: internal/bookmarks/routes/x-bookmark-list.templ:149
 msgid "Bookmark filters"
 msgstr "书签筛选器"
 
-#: internal/bookmarks/routes/x-bookmark-list.templ:139
+#: internal/bookmarks/routes/x-bookmark-list.templ:158
 msgctxt "action"
 msgid "Search"
 msgstr "搜索"
 
-#: internal/bookmarks/routes/x-bookmark-list.templ:142
+#: internal/bookmarks/routes/x-bookmark-list.templ:161
 msgid "Reset search"
 msgstr "重置搜索"
 
-#: internal/bookmarks/routes/x-bookmark-list.templ:149
+#: internal/bookmarks/routes/x-bookmark-list.templ:168
 msgid "Create a collection"
 msgstr "创建收藏集"
 
-#: internal/bookmarks/routes/x-bookmark-list.templ:165
-#: internal/dashboard/x-dashboard.templ:32
+#: internal/bookmarks/routes/x-bookmark-list.templ:182
+msgid "Ask your bookmarks"
+msgstr "向书签提问"
+
+#: internal/bookmarks/routes/x-bookmark-list.templ:185
+#: internal/bookmarks/routes/x-bookmark-list.templ:508 internal/bookmarks/routes/x-components.templ:373
+#: internal/bookmarks/routes/x-components.templ:403
+msgid "Close"
+msgstr "关闭"
+
+#: internal/bookmarks/routes/x-bookmark-list.templ:192
+msgid "Current filter"
+msgstr "当前筛选"
+
+#: internal/bookmarks/routes/x-bookmark-list.templ:197
+msgid "Talk to your bookmarks"
+msgstr "与你的书签对话"
+
+#: internal/bookmarks/routes/x-bookmark-list.templ:198
+msgid "Summarize what you filtered, tag the selected cards, or ask which bookmarks answer a question."
+msgstr "总结当前筛选结果、为选中卡片打标签，或向收藏内容提问。"
+
+#: internal/bookmarks/routes/x-bookmark-list.templ:208
+msgid "e.g. which bookmarks are about Go? / summarize these articles"
+msgstr "例如：哪些书签和 Go 有关？/ 总结这些文章"
+
+#: internal/bookmarks/routes/x-bookmark-list.templ:212 internal/bookmarks/routes/x-sidebar.templ:67
+msgid "Summarize"
+msgstr "总结"
+
+#: internal/bookmarks/routes/x-bookmark-list.templ:215
+msgid "Tag selected"
+msgstr "给选中打标签"
+
+#: internal/bookmarks/routes/x-bookmark-list.templ:219
+msgid "Uses the current filter or selected bookmarks"
+msgstr "基于当前筛选结果或已选书签"
+
+#: internal/bookmarks/routes/x-bookmark-list.templ:222 internal/bookmarks/routes/x-sidebar.templ:76
+msgid "Send"
+msgstr "发送"
+
+#: internal/bookmarks/routes/x-bookmark-list.templ:239 internal/dashboard/x-dashboard.templ:32
 msgid "Save a new link"
 msgstr "保存新链接"
 
-#: internal/bookmarks/routes/x-bookmark-list.templ:188
-#: internal/dashboard/x-dashboard.templ:50
+#: internal/bookmarks/routes/x-bookmark-list.templ:262 internal/dashboard/x-dashboard.templ:50
 msgctxt "button"
 msgid "Save link"
 msgstr "保存链接"
 
-#: internal/bookmarks/routes/x-bookmark-list.templ:204
+#: internal/bookmarks/routes/x-bookmark-list.templ:278
 msgid "\"%[1]s\" is not a valid address. Did you mean to search your bookmarks for %[2]s?"
 msgstr "“%s”不是有效地址。您的意思是在书签中搜索 %s？"
 
 # | msgid "Readeck Bookmark Collections"
-#: internal/bookmarks/routes/x-bookmark-list.templ:247
+#: internal/bookmarks/routes/x-bookmark-list.templ:321
 msgid "Readeck Browser Extension"
 msgstr "Readeck 浏览器扩展"
 
 # | msgid "Import bookmarks"
-#: internal/bookmarks/routes/x-bookmark-list.templ:267
-#: internal/dashboard/x-dashboard.templ:126
+#: internal/bookmarks/routes/x-bookmark-list.templ:341 internal/dashboard/x-dashboard.templ:126
 msgid "Import existing bookmarks"
 msgstr "导入现有书签"
 
-#: internal/bookmarks/routes/x-bookmark-list.templ:277
-#: internal/dashboard/x-dashboard.templ:134
+#: internal/bookmarks/routes/x-bookmark-list.templ:351 internal/dashboard/x-dashboard.templ:134
 msgid "Import links and articles"
 msgstr "导入链接和文章"
 
-#: internal/bookmarks/routes/x-bookmark-list.templ:305
+#: internal/bookmarks/routes/x-bookmark-list.templ:379
 msgid "Grid view"
 msgstr "网格视图"
 
-#: internal/bookmarks/routes/x-bookmark-list.templ:306
+#: internal/bookmarks/routes/x-bookmark-list.templ:380
 msgid "Compact view"
 msgstr "紧凑视图"
 
 # | msgid "Grid view"
-#: internal/bookmarks/routes/x-bookmark-list.templ:307
+#: internal/bookmarks/routes/x-bookmark-list.templ:381
 msgid "Mosaic view"
 msgstr "拼贴视图"
 
-#: internal/bookmarks/routes/x-bookmark-list.templ:344
-#: internal/bookmarks/routes/x-bookmark-list.templ:347
+#: internal/bookmarks/routes/x-bookmark-list.templ:418
+#: internal/bookmarks/routes/x-bookmark-list.templ:421
 msgid "Sort bookmarks"
 msgstr "排序书签"
 
-#: internal/bookmarks/routes/x-bookmark-list.templ:349
+#: internal/bookmarks/routes/x-bookmark-list.templ:423
 msgid "Sort options"
 msgstr "排序选项"
 
-#: internal/bookmarks/routes/x-bookmark-list.templ:379
-#: internal/bookmarks/routes/x-bookmark-list.templ:382
+#: internal/bookmarks/routes/x-bookmark-list.templ:453
+#: internal/bookmarks/routes/x-bookmark-list.templ:456
 msgid "Import and export"
 msgstr "导入和导出"
 
-#: internal/bookmarks/routes/x-bookmark-list.templ:391
-#: internal/bookmarks/routes/x-sidebar.templ:182
+#: internal/bookmarks/routes/x-bookmark-list.templ:465 internal/bookmarks/routes/x-sidebar.templ:296
 msgid "Download EPUB"
 msgstr "下载 EPUB"
 
-#: internal/bookmarks/routes/x-bookmark-list.templ:410
+#: internal/bookmarks/routes/x-bookmark-list.templ:484
 msgid "Atom Feed"
 msgstr "Atom 订阅源"
 
-#: internal/bookmarks/routes/x-bookmark-list.templ:457
+#: internal/bookmarks/routes/x-bookmark-list.templ:505
+#: internal/bookmarks/routes/x-bookmark-list.templ:726
+msgid "Move to folder"
+msgstr "移动到文件夹"
+
+#: internal/bookmarks/routes/x-bookmark-list.templ:506
+msgid "Choose where this bookmark should live."
+msgstr "选择这些书签要移动到的文件夹。"
+
+#: internal/bookmarks/routes/x-bookmark-list.templ:513
+#: internal/bookmarks/routes/x-bookmark-list.templ:549 internal/bookmarks/routes/x-bookmark.templ:493
+msgid "Folder"
+msgstr "文件夹"
+
+#: internal/bookmarks/routes/x-bookmark-list.templ:515
+#: internal/bookmarks/routes/x-bookmark-list.templ:550 internal/bookmarks/routes/x-bookmark.templ:495
+#: internal/bookmarks/routes/x-folders.templ:34 internal/bookmarks/routes/x-folders.templ:95
+msgid "Root"
+msgstr "根目录"
+
+#: internal/bookmarks/routes/x-bookmark-list.templ:526
+#: internal/bookmarks/routes/x-bookmark-list.templ:556
+msgid "Move"
+msgstr "移动"
+
+#: internal/bookmarks/routes/x-bookmark-list.templ:533
+msgid "selected"
+msgstr "项已选"
+
+#: internal/bookmarks/routes/x-bookmark-list.templ:536
+msgid "Select all"
+msgstr "全选"
+
+#: internal/bookmarks/routes/x-bookmark-list.templ:539
+msgid "Invert selection"
+msgstr "反选"
+
+#: internal/bookmarks/routes/x-bookmark-list.templ:542 internal/bookmarks/routes/x-sidebar.templ:482
+msgid "Add label"
+msgstr "添加标签"
+
+#: internal/bookmarks/routes/x-bookmark-list.templ:546 internal/profile/x-profile.templ:105
+msgid "AI cleanup"
+msgstr "AI 整理"
+
+#: internal/bookmarks/routes/x-bookmark-list.templ:562 internal/bookmarks/routes/x-components.templ:309
+#: internal/bookmarks/routes/x-folders.templ:155 internal/bookmarks/routes/x-labels.templ:109
+#: internal/sitecookies/x-sitecookies.templ:147
+msgid "Delete"
+msgstr "删除"
+
+#: internal/bookmarks/routes/x-bookmark-list.templ:600
+msgid "Select"
+msgstr "选择"
+
+#: internal/bookmarks/routes/x-bookmark-list.templ:609
 msgctxt "bookmark"
 msgid "Loading"
 msgstr "加载"
 
-#: internal/bookmarks/routes/x-bookmark-list.templ:492
-#: internal/dashboard/x-dashboard.templ:184
+#: internal/bookmarks/routes/x-bookmark-list.templ:648 internal/dashboard/x-dashboard.templ:184
 msgid "untitled"
 msgstr "未命名"
 
-#: internal/bookmarks/routes/x-bookmark-list.templ:505
+#: internal/bookmarks/routes/x-bookmark-list.templ:661
 #, python-format
 msgctxt "abbr"
 msgid "%d min"
 msgid_plural "%d min"
 msgstr[0] "%d 分钟"
 
-#: internal/bookmarks/routes/x-bookmark-list.templ:521
-#: internal/bookmarks/routes/x-sidebar.templ:115
+#: internal/bookmarks/routes/x-bookmark-list.templ:677 internal/bookmarks/routes/x-sidebar.templ:171
 msgid "This bookmark will be removed in a few seconds."
 msgstr "将在几秒钟内移除此书签。"
 
-#: internal/bookmarks/routes/x-bookmark-list.templ:540
-#: internal/bookmarks/routes/x-components.templ:246
-#: internal/bookmarks/routes/x-sidebar.templ:104
+#: internal/bookmarks/routes/x-bookmark-list.templ:696 internal/bookmarks/routes/x-components.templ:362
+#: internal/bookmarks/routes/x-sidebar.templ:160
 msgid "Remove from archive"
 msgstr "从归档中移除"
 
-#: internal/bookmarks/routes/x-bookmark-list.templ:540
-#: internal/bookmarks/routes/x-components.templ:247
-#: internal/bookmarks/routes/x-sidebar.templ:105
+#: internal/bookmarks/routes/x-bookmark-list.templ:696 internal/bookmarks/routes/x-components.templ:363
+#: internal/bookmarks/routes/x-sidebar.templ:161
 msgid "Move to archive"
 msgstr "移动到归档"
 
-#: internal/bookmarks/routes/x-bookmark-list.templ:541
-#: internal/bookmarks/routes/x-components.templ:234
-#: internal/bookmarks/routes/x-sidebar.templ:108
+#: internal/bookmarks/routes/x-bookmark-list.templ:697 internal/bookmarks/routes/x-components.templ:350
+#: internal/bookmarks/routes/x-sidebar.templ:164
 msgid "Remove from favorites"
 msgstr "从收藏中移除"
 
-#: internal/bookmarks/routes/x-bookmark-list.templ:541
-#: internal/bookmarks/routes/x-components.templ:235
-#: internal/bookmarks/routes/x-sidebar.templ:109
+#: internal/bookmarks/routes/x-bookmark-list.templ:697 internal/bookmarks/routes/x-components.templ:351
+#: internal/bookmarks/routes/x-sidebar.templ:165
 msgid "Add to favorites"
 msgstr "添加到收藏"
 
-#: internal/bookmarks/routes/x-bookmark-list.templ:566
+#: internal/bookmarks/routes/x-bookmark-list.templ:730
 msgid "Go to original page"
 msgstr "转到原始页面"
 
-#: internal/bookmarks/routes/x-bookmark-list.templ:576
-#: internal/bookmarks/routes/x-sidebar.templ:231
+#: internal/bookmarks/routes/x-bookmark-list.templ:740 internal/bookmarks/routes/x-sidebar.templ:345
 msgid "Delete this bookmark"
 msgstr "删除此书签"
 
@@ -1619,8 +1863,7 @@ msgstr "删除此书签"
 msgid "Bookmark not found"
 msgstr "未找到书签"
 
-#: internal/bookmarks/routes/x-bookmark.templ:23
-#: internal/bookmarks/routes/x-bookmark.templ:233
+#: internal/bookmarks/routes/x-bookmark.templ:23 internal/bookmarks/routes/x-bookmark.templ:244
 msgid "Edit bookmark"
 msgstr "编辑书签"
 
@@ -1628,9 +1871,8 @@ msgstr "编辑书签"
 msgid "Bookmark loading"
 msgstr "加载书签"
 
-#: internal/bookmarks/routes/x-bookmark.templ:43
-#: internal/bookmarks/routes/x-bookmark.templ:134
-#: internal/bookmarks/routes/x-bookmark.templ:147
+#: internal/bookmarks/routes/x-bookmark.templ:43 internal/bookmarks/routes/x-bookmark.templ:145
+#: internal/bookmarks/routes/x-bookmark.templ:158
 msgid "Bookmark information"
 msgstr "书签信息"
 
@@ -1642,137 +1884,221 @@ msgstr "书签内容"
 msgid "Bookmark is loading"
 msgstr "书签正在加载"
 
-#: internal/bookmarks/routes/x-bookmark.templ:110
-#: internal/bookmarks/routes/x-bookmark.templ:116
+#: internal/bookmarks/routes/x-bookmark.templ:110 internal/bookmarks/routes/x-bookmark.templ:116
 msgid "Go back"
 msgstr "返回"
 
-#: internal/bookmarks/routes/x-bookmark.templ:120
-#: internal/bookmarks/routes/x-bookmark.templ:127
-#: internal/bookmarks/routes/x-collections.templ:187
+#: internal/bookmarks/routes/x-bookmark.templ:120 internal/bookmarks/routes/x-bookmark.templ:127
+#: internal/bookmarks/routes/x-collections.templ:187 internal/sitecookies/x-sitecookies.templ:140
 msgid "Edit"
 msgstr "编辑"
 
-#: internal/bookmarks/routes/x-bookmark.templ:151
-#: internal/bookmarks/routes/x-bookmark.templ:159
+#: internal/bookmarks/routes/x-bookmark.templ:133 internal/bookmarks/routes/x-bookmark.templ:138
+#: internal/bookmarks/routes/x-bookmark.templ:545
+msgid "Edit the article content"
+msgstr "编辑正文内容"
+
+#: internal/bookmarks/routes/x-bookmark.templ:162 internal/bookmarks/routes/x-bookmark.templ:170
 msgid "Fullscreen"
 msgstr "全屏"
 
-#: internal/bookmarks/routes/x-bookmark.templ:182
-#: internal/bookmarks/routes/x-bookmark.templ:194
+#: internal/bookmarks/routes/x-bookmark.templ:193 internal/bookmarks/routes/x-bookmark.templ:205
 msgid "Close panel"
 msgstr "关闭面板"
 
-#: internal/bookmarks/routes/x-bookmark.templ:223
-#: internal/bookmarks/routes/x-components.templ:36
-#: internal/bookmarks/routes/x-components.templ:363
+#: internal/bookmarks/routes/x-bookmark.templ:234 internal/bookmarks/routes/x-components.templ:99
+#: internal/bookmarks/routes/x-components.templ:479
 msgid "Close dialog"
 msgstr "关闭对话框"
 
-#: internal/bookmarks/routes/x-bookmark.templ:234
+#: internal/bookmarks/routes/x-bookmark.templ:245
 #, python-format
 msgid "Edit: %s"
 msgstr "编辑：%s"
 
-#: internal/bookmarks/routes/x-bookmark.templ:246
-#: internal/bookmarks/routes/x-bookmark.templ:253
+#: internal/bookmarks/routes/x-bookmark.templ:264
+msgid "Link URL"
+msgstr "链接地址"
+
+#: internal/bookmarks/routes/x-bookmark.templ:265
+msgid "Image URL (archived images use ./_resources/...)"
+msgstr "图片地址（归档内的图片路径形如 ./_resources/...）"
+
+#: internal/bookmarks/routes/x-bookmark.templ:268
+#, python-format
+msgid "Edit content: %s"
+msgstr "编辑正文：%s"
+
+#: internal/bookmarks/routes/x-bookmark.templ:270
+msgid ""
+"Click in the article and edit it as you read it. Images keep pointing at the archive with "
+"./_resources/ paths."
+msgstr "直接在正文里点一下就能改，看到的就是归档后的样子。图片仍然指向归档目录（./_resources/…），不要在可视化模式里删除它们的地址。"
+
+#: internal/bookmarks/routes/x-bookmark.templ:272
+msgid "Formatting"
+msgstr "格式"
+
+#: internal/bookmarks/routes/x-bookmark.templ:276
+msgid "Bold"
+msgstr "加粗"
+
+#: internal/bookmarks/routes/x-bookmark.templ:285
+msgid "Italic"
+msgstr "斜体"
+
+#: internal/bookmarks/routes/x-bookmark.templ:294
+msgid "Underline"
+msgstr "下划线"
+
+#: internal/bookmarks/routes/x-bookmark.templ:304
+msgid "Heading 2"
+msgstr "二级标题"
+
+#: internal/bookmarks/routes/x-bookmark.templ:314
+msgid "Heading 3"
+msgstr "三级标题"
+
+#: internal/bookmarks/routes/x-bookmark.templ:324
+msgid "Paragraph"
+msgstr "正文段落"
+
+#: internal/bookmarks/routes/x-bookmark.templ:334
+msgid "Quote"
+msgstr "引用"
+
+#: internal/bookmarks/routes/x-bookmark.templ:345
+msgid "Bullet list"
+msgstr "无序列表"
+
+#: internal/bookmarks/routes/x-bookmark.templ:354
+msgid "Numbered list"
+msgstr "有序列表"
+
+#: internal/bookmarks/routes/x-bookmark.templ:364
+msgid "Link"
+msgstr "链接"
+
+#: internal/bookmarks/routes/x-bookmark.templ:372
+msgid "Image"
+msgstr "图片"
+
+#: internal/bookmarks/routes/x-bookmark.templ:380
+msgid "Separator"
+msgstr "分隔线"
+
+#: internal/bookmarks/routes/x-bookmark.templ:388
+msgid "Clear formatting"
+msgstr "清除格式"
+
+#: internal/bookmarks/routes/x-bookmark.templ:398 internal/bookmarks/routes/x-collections.templ:107
+#: internal/bookmarks/routes/x-sidebar.templ:185
+msgid "Undo"
+msgstr "撤销"
+
+#: internal/bookmarks/routes/x-bookmark.templ:407
+msgid "Redo"
+msgstr "重做"
+
+#: internal/bookmarks/routes/x-bookmark.templ:417
+msgid "Edit the raw HTML instead"
+msgstr "切换到 HTML 源码"
+
+#: internal/bookmarks/routes/x-bookmark.templ:460 internal/bookmarks/routes/x-bookmark.templ:467
 #, python-format
 msgid "Share: %s"
 msgstr "分享于 %s"
 
-#: internal/bookmarks/routes/x-bookmark.templ:269
-#: internal/bookmarks/routes/x-filters.templ:23
+#: internal/bookmarks/routes/x-bookmark.templ:483 internal/bookmarks/routes/x-filters.templ:23
 msgid "Title"
 msgstr "标题"
 
-#: internal/bookmarks/routes/x-bookmark.templ:279
+#: internal/bookmarks/routes/x-bookmark.templ:504
 msgid "Site Name"
 msgstr "网站名称"
 
-#: internal/bookmarks/routes/x-bookmark.templ:284
+#: internal/bookmarks/routes/x-bookmark.templ:509
 msgid "Authors"
 msgstr "作者"
 
-#: internal/bookmarks/routes/x-bookmark.templ:287
+#: internal/bookmarks/routes/x-bookmark.templ:512
 msgid "One value per line"
 msgstr "每行一个值"
 
-#: internal/bookmarks/routes/x-bookmark.templ:291
+#: internal/bookmarks/routes/x-bookmark.templ:516
 msgid "Published"
 msgstr "发布"
 
-#: internal/bookmarks/routes/x-bookmark.templ:295
-#: internal/bookmarks/routes/x-filters.templ:27
+#: internal/bookmarks/routes/x-bookmark.templ:520 internal/bookmarks/routes/x-filters.templ:27
 #: internal/profile/x-profile.templ:55
 msgid "Language"
 msgstr "语言"
 
-#: internal/bookmarks/routes/x-bookmark.templ:305
+#: internal/bookmarks/routes/x-bookmark.templ:530
 msgid "Text Direction"
 msgstr "文本方向"
 
-#: internal/bookmarks/routes/x-bookmark.templ:329
+#: internal/bookmarks/routes/x-bookmark.templ:562
 msgid "You can share the following link with your friends."
 msgstr "您可以与朋友分享以下链接。"
 
-#: internal/bookmarks/routes/x-bookmark.templ:331
+#: internal/bookmarks/routes/x-bookmark.templ:564
 #, python-format
 msgid "It expires on %s"
 msgstr "它将于 %s 过期"
 
-#: internal/bookmarks/routes/x-bookmark.templ:346
+#: internal/bookmarks/routes/x-bookmark.templ:579
 msgid "This link is shared without annotations."
 msgstr "此链接以无标注形式分享。"
 
-#: internal/bookmarks/routes/x-bookmark.templ:347
+#: internal/bookmarks/routes/x-bookmark.templ:580
 msgid "Share with annotations"
 msgstr "带标注分享"
 
-#: internal/bookmarks/routes/x-bookmark.templ:349
+#: internal/bookmarks/routes/x-bookmark.templ:582
 msgid "This link is shared with annotations."
 msgstr "此链接以带标注形式分享。"
 
-#: internal/bookmarks/routes/x-bookmark.templ:350
+#: internal/bookmarks/routes/x-bookmark.templ:583
 msgid "Share without annotations"
 msgstr "不带标注分享"
 
-#: internal/bookmarks/routes/x-bookmark.templ:370
+#: internal/bookmarks/routes/x-bookmark.templ:603
 msgid "Copy the link"
 msgstr "复制链接"
 
-#: internal/bookmarks/routes/x-bookmark.templ:379
-#: internal/bookmarks/routes/x-bookmark.templ:443
+#: internal/bookmarks/routes/x-bookmark.templ:612 internal/bookmarks/routes/x-bookmark.templ:676
 msgid "Go back to the bookmark"
 msgstr "返回书签"
 
-#: internal/bookmarks/routes/x-bookmark.templ:404
+#: internal/bookmarks/routes/x-bookmark.templ:637
 msgid "Sends this bookmark's content in the message."
 msgstr "在邮件中发送此书签的内容。"
 
 # | msgid "Sends this bookmarks as an attached EPUB file."
-#: internal/bookmarks/routes/x-bookmark.templ:406
+#: internal/bookmarks/routes/x-bookmark.templ:639
 msgid "Sends this bookmark as an attached EPUB file."
 msgstr "将此书签作为附加的 EPUB 文件发送。"
 
 # | msgid "From date"
-#: internal/bookmarks/routes/x-bookmark.templ:414
+#: internal/bookmarks/routes/x-bookmark.templ:647
 msgid "Format"
 msgstr "格式"
 
-#: internal/bookmarks/routes/x-bookmark.templ:420
+#: internal/bookmarks/routes/x-bookmark.templ:653
 msgid "Send To"
 msgstr "发送至"
 
-#: internal/bookmarks/routes/x-bookmark.templ:426
+#: internal/bookmarks/routes/x-bookmark.templ:659
 msgid "Include annotations and notes"
 msgstr "包含标注和笔记"
 
-#: internal/bookmarks/routes/x-bookmark.templ:431
+#: internal/bookmarks/routes/x-bookmark.templ:664
 #, python-format
 msgid "The bookmark was sent to %s"
 msgstr "书签已发送到 %s"
 
-#: internal/bookmarks/routes/x-bookmark.templ:436
+#: internal/bookmarks/routes/x-bookmark.templ:669
 msgid "Send message"
 msgstr "发送邮件"
 
@@ -1823,8 +2149,7 @@ msgstr "标题中包含“庇护所”的文章"
 msgid "Read more about collections in the <a class=\"%s\" href=\"%s\">documentation</a>."
 msgstr "阅读<a class=\"%s\" href=\"%s\">文档</a>中有关收藏集的更多信息。"
 
-#: internal/bookmarks/routes/x-collections.templ:88
-#: internal/profile/x-tokens.templ:52
+#: internal/bookmarks/routes/x-collections.templ:88 internal/profile/x-tokens.templ:52
 #, python-format
 msgid "Created on: %s"
 msgstr "创建时间：%s"
@@ -1832,11 +2157,6 @@ msgstr "创建时间：%s"
 #: internal/bookmarks/routes/x-collections.templ:97
 msgid "This collection will be removed in a few seconds."
 msgstr "此收藏集将在几秒钟后被移除。"
-
-#: internal/bookmarks/routes/x-collections.templ:107
-#: internal/bookmarks/routes/x-sidebar.templ:129
-msgid "Undo"
-msgstr "撤销"
 
 #: internal/bookmarks/routes/x-collections.templ:122
 msgid "New Collection"
@@ -1855,84 +2175,97 @@ msgstr "将在几秒钟内移除收藏集。"
 msgid "Delete collection"
 msgstr "删除收藏集"
 
-#: internal/bookmarks/routes/x-components.templ:140
+#: internal/bookmarks/routes/x-components.templ:77 internal/bookmarks/routes/x-components.templ:80
+#: internal/bookmarks/routes/x-components.templ:240 internal/bookmarks/routes/x-components.templ:504
+msgid "Open link"
+msgstr "打开链接"
+
+#: internal/bookmarks/routes/x-components.templ:86 internal/bookmarks/routes/x-cover.templ:15
+#: internal/bookmarks/routes/x-cover.templ:16
+msgid "Bookmark cover"
+msgstr "书签封面"
+
+#: internal/bookmarks/routes/x-components.templ:89
+msgid "Cover"
+msgstr "封面"
+
+#: internal/bookmarks/routes/x-components.templ:233
+msgid "No readable content was saved"
+msgstr "未保存可读正文内容"
+
+#: internal/bookmarks/routes/x-components.templ:235
+msgid ""
+"This page is rendered by JavaScript or requires a login. Open the original page, or save it again"
+" with the browser extension."
+msgstr "该页面依赖 JavaScript 渲染或需要登录才能访问。请打开原网页查看，或使用浏览器扩展重新保存。"
+
+#: internal/bookmarks/routes/x-components.templ:245 internal/profile/x-base.templ:33
+#: internal/sitecookies/views.go:29 internal/sitecookies/x-sitecookies.templ:25
+msgid "Site Cookies"
+msgstr "站点 Cookie"
+
+#: internal/bookmarks/routes/x-components.templ:256
 msgid "Yellow"
 msgstr "黄色"
 
-#: internal/bookmarks/routes/x-components.templ:141
+#: internal/bookmarks/routes/x-components.templ:257
 msgid "Red"
 msgstr "红色"
 
-#: internal/bookmarks/routes/x-components.templ:142
+#: internal/bookmarks/routes/x-components.templ:258
 msgid "Blue"
 msgstr "蓝色"
 
-#: internal/bookmarks/routes/x-components.templ:143
+#: internal/bookmarks/routes/x-components.templ:259
 msgid "Green"
 msgstr "绿色"
 
-#: internal/bookmarks/routes/x-components.templ:144
+#: internal/bookmarks/routes/x-components.templ:260
 msgid "Transparent"
 msgstr "透明"
 
-#: internal/bookmarks/routes/x-components.templ:151
+#: internal/bookmarks/routes/x-components.templ:267
 msgid "Highlight"
 msgstr "高亮"
 
-#: internal/bookmarks/routes/x-components.templ:193
-#: internal/bookmarks/routes/x-labels.templ:109
-msgid "Delete"
-msgstr "删除"
-
-#: internal/bookmarks/routes/x-components.templ:257
-#: internal/bookmarks/routes/x-components.templ:287
-msgid "Close"
-msgstr "关闭"
-
-#: internal/bookmarks/routes/x-components.templ:269
+#: internal/bookmarks/routes/x-components.templ:385
 msgid "Show image"
 msgstr "显示图片"
 
-#: internal/bookmarks/routes/x-components.templ:299
+#: internal/bookmarks/routes/x-components.templ:415
 msgid "Play video"
 msgstr "播放视频"
 
-#: internal/bookmarks/routes/x-components.templ:326
+#: internal/bookmarks/routes/x-components.templ:442
 msgid "Extraction log"
 msgstr "提取日志"
 
-#: internal/bookmarks/routes/x-components.templ:330
-#: internal/bookmarks/routes/x-components.templ:381
+#: internal/bookmarks/routes/x-components.templ:446 internal/bookmarks/routes/x-components.templ:497
 #: internal/docs/x-about.templ:74
 msgid "copy to clipboard"
 msgstr "复制到剪贴板"
 
-#: internal/bookmarks/routes/x-components.templ:342
-#: internal/profile/x-tokens.templ:110
+#: internal/bookmarks/routes/x-components.templ:458 internal/profile/x-tokens.templ:110
 msgid "Properties"
 msgstr "属性"
 
-#: internal/bookmarks/routes/x-components.templ:351
+#: internal/bookmarks/routes/x-components.templ:467
 msgid "Saved with Readeck"
 msgstr "用 Readeck 保存"
 
-#: internal/bookmarks/routes/x-components.templ:368
+#: internal/bookmarks/routes/x-components.templ:484
 msgid "This feed provides the latest entries from this bookmark list"
 msgstr "此订阅源提供来自此书签列表的最新条目"
 
-#: internal/bookmarks/routes/x-components.templ:369
+#: internal/bookmarks/routes/x-components.templ:485
 msgid "Subscribe to this feed by copying the URL below:"
 msgstr "通过复制以下 URL 订阅此订阅源："
 
-#: internal/bookmarks/routes/x-components.templ:388
-msgid "Open link"
-msgstr "打开链接"
-
-#: internal/bookmarks/routes/x-components.templ:396
+#: internal/bookmarks/routes/x-components.templ:512
 msgid "Access to this feed is restricted."
 msgstr "此订阅源访问权限受限。"
 
-#: internal/bookmarks/routes/x-components.templ:398
+#: internal/bookmarks/routes/x-components.templ:514
 msgid ""
 "\n"
 "\t\t\t\t\t\tYou must provide your newsreader app a username and an\n"
@@ -1944,16 +2277,16 @@ msgstr ""
 "\t\t\t\t\t\t<a class=\"%[1]s\" href=\"%[2]s\">API 令牌</a>才能加载此订阅源。\n"
 "\t\t\t\t\t"
 
-#: internal/bookmarks/routes/x-components.templ:409
+#: internal/bookmarks/routes/x-components.templ:525
 msgid "You don't have any bookmarks yet.<br> Copy a link in the field above and start saving."
 msgstr "您还没有任何书签。<br> 复制上面字段中的链接并开始保存。"
 
-#: internal/bookmarks/routes/x-components.templ:415
+#: internal/bookmarks/routes/x-components.templ:531
 #, python-format
 msgid "Read more about bookmarks in the <a class=\"%s\" href=\"%s\">documentation</a>."
 msgstr "阅读<a class=\"%s\" href=\"%s\">文档</a>中有关书签的更多信息。"
 
-#: internal/bookmarks/routes/x-components.templ:423
+#: internal/bookmarks/routes/x-components.templ:539
 msgid ""
 "\n"
 "\t\tWith the Browser Extension, you can save pages, images and selections\n"
@@ -1966,7 +2299,7 @@ msgstr ""
 # | msgid "" "\n" "          Would you like to import from a similar tool or
 # | from a file with existing bookmarks?\n" "          Try Readeck's import
 # | tool.\n" "        "
-#: internal/bookmarks/routes/x-components.templ:430
+#: internal/bookmarks/routes/x-components.templ:546
 msgid ""
 "\n"
 "\t\tWould you like to import from a similar tool or from a file with existing bookmarks?\n"
@@ -1977,6 +2310,40 @@ msgstr ""
 "\t\t您想从类似工具还是从包含现有书签的文件导入？\n"
 "\t\t试试 Readeck 的导入工具。\n"
 "\t"
+
+#: internal/bookmarks/routes/x-cover.templ:18
+msgid ""
+"Set a cover image for this bookmark. It is stored with the bookmark and used on cards and in the "
+"reader."
+msgstr "为此书签设置封面图。图片会随书签一起保存，并用于卡片列表和阅读页。"
+
+#: internal/bookmarks/routes/x-cover.templ:38
+msgid "Image file"
+msgstr "图片文件"
+
+#: internal/bookmarks/routes/x-cover.templ:40
+msgid "JPEG, PNG, GIF, WebP, BMP or TIFF, up to 20 MB."
+msgstr "支持 JPEG、PNG、GIF、WebP、BMP 或 TIFF，最大 20 MB。"
+
+#: internal/bookmarks/routes/x-cover.templ:42
+msgid "or"
+msgstr "或"
+
+#: internal/bookmarks/routes/x-cover.templ:44
+msgid "Image URL"
+msgstr "图片 URL"
+
+#: internal/bookmarks/routes/x-cover.templ:46
+msgid "Paste a direct link to an image."
+msgstr "粘贴图片的直链地址。"
+
+#: internal/bookmarks/routes/x-cover.templ:50
+msgid "Remove the current cover"
+msgstr "移除当前封面"
+
+#: internal/bookmarks/routes/x-cover.templ:54
+msgid "Save cover"
+msgstr "保存封面"
 
 #: internal/bookmarks/routes/x-filters.templ:24
 msgid "Author"
@@ -2029,15 +2396,98 @@ msgstr "有笔记"
 msgid "With Errors"
 msgstr "有错误"
 
-#: internal/bookmarks/routes/x-filters.templ:90
-#: internal/bookmarks/routes/x-reader-control.templ:180
+#: internal/bookmarks/routes/x-filters.templ:90 internal/bookmarks/routes/x-reader-control.templ:188
 msgid "yes"
 msgstr "是"
 
-#: internal/bookmarks/routes/x-filters.templ:91
-#: internal/bookmarks/routes/x-reader-control.templ:180
+#: internal/bookmarks/routes/x-filters.templ:91 internal/bookmarks/routes/x-reader-control.templ:188
 msgid "no"
 msgstr "否"
+
+#: internal/bookmarks/routes/x-folders.templ:20
+msgid "Organize bookmarks into nested folders."
+msgstr "使用多级文件夹整理书签。"
+
+#: internal/bookmarks/routes/x-folders.templ:25 internal/bookmarks/routes/x-folders.templ:85
+msgid "New folder"
+msgstr "新建文件夹"
+
+#: internal/bookmarks/routes/x-folders.templ:32 internal/bookmarks/routes/x-folders.templ:93
+msgid "Parent folder"
+msgstr "父文件夹"
+
+#: internal/bookmarks/routes/x-folders.templ:40 internal/bookmarks/routes/x-folders.templ:101
+msgid "Create folder"
+msgstr "创建文件夹"
+
+#: internal/bookmarks/routes/x-folders.templ:45 internal/bookmarks/routes/x-folders.templ:47
+#: internal/bookmarks/routes/x-folders.templ:63
+msgid "All bookmarks"
+msgstr "全部书签"
+
+#: internal/bookmarks/routes/x-folders.templ:56
+msgid "Manage folders"
+msgstr "管理文件夹"
+
+#: internal/bookmarks/routes/x-folders.templ:67
+msgid "Open full list"
+msgstr "打开完整列表"
+
+#: internal/bookmarks/routes/x-folders.templ:71
+msgid "Loading bookmarks…"
+msgstr "正在加载书签…"
+
+#: internal/bookmarks/routes/x-folders.templ:82
+msgid "Create folders, rename them, or lock folders with a password."
+msgstr "创建或重命名文件夹，或使用密码锁定私密文件夹。"
+
+#: internal/bookmarks/routes/x-folders.templ:105
+msgid "All folders"
+msgstr "全部文件夹"
+
+#: internal/bookmarks/routes/x-folders.templ:107
+msgid "No folders yet."
+msgstr "暂无文件夹。"
+
+#: internal/bookmarks/routes/x-folders.templ:145
+msgid "subfolders"
+msgstr "个子文件夹"
+
+#: internal/bookmarks/routes/x-folders.templ:150
+msgid "Rename"
+msgstr "重命名"
+
+#: internal/bookmarks/routes/x-folders.templ:159
+msgid "Unlocked"
+msgstr "已解锁"
+
+#: internal/bookmarks/routes/x-folders.templ:163
+msgid "Lock again"
+msgstr "重新锁定"
+
+#: internal/bookmarks/routes/x-folders.templ:168 internal/profile/x-security.templ:27
+msgid "Current password"
+msgstr "当前密码"
+
+#: internal/bookmarks/routes/x-folders.templ:169
+msgid "Remove lock"
+msgstr "移除密码锁"
+
+#: internal/bookmarks/routes/x-folders.templ:172
+msgid "Locked"
+msgstr "已锁定"
+
+#: internal/bookmarks/routes/x-folders.templ:177
+msgid "Unlock"
+msgstr "解锁"
+
+#: internal/bookmarks/routes/x-folders.templ:184
+msgid "Set password and lock"
+msgstr "设置密码并锁定"
+
+#: internal/bookmarks/routes/x-folders.templ:185
+msgid "Lock"
+msgstr "锁定"
 
 #: internal/bookmarks/routes/x-import.templ:24
 msgid "Import your Bookmarks"
@@ -2048,54 +2498,59 @@ msgid "Import your Browser's Bookmarks, Pinboard, Instapaper"
 msgstr "导入浏览器的书签、Pinboard、Instapaper"
 
 #: internal/bookmarks/routes/x-import.templ:44
+msgid "Import a local .html page as one bookmark"
+msgstr "将本地 .html 网页导入为单条书签"
+
+#: internal/bookmarks/routes/x-import.templ:51
 msgid "Import Links from a CSV File and Instapaper"
 msgstr "从 CSV 文件和 Instapaper 导入链接"
 
-#: internal/bookmarks/routes/x-import.templ:51
+#: internal/bookmarks/routes/x-import.templ:58
 msgid "Import your GoodLinks Articles"
 msgstr "导入 GoodLinks 文章"
 
-#: internal/bookmarks/routes/x-import.templ:58
+#: internal/bookmarks/routes/x-import.templ:65
 msgid "Import your Linkwarden Bookmarks"
 msgstr "导入您的 Linkwarden 书签"
 
-#: internal/bookmarks/routes/x-import.templ:65
+#: internal/bookmarks/routes/x-import.templ:72
 msgid "Import your Pinboard bookmarks"
 msgstr "导入您的 Pinboard 书签"
 
-#: internal/bookmarks/routes/x-import.templ:79
+#: internal/bookmarks/routes/x-import.templ:86
 msgid "Import your Readwise Reader Library"
 msgstr "导入您的 Readwise Reader 库"
 
-#: internal/bookmarks/routes/x-import.templ:100
+#: internal/bookmarks/routes/x-import.templ:107
 msgid "Here you can import your existing bookmark collection from various sources into Readeck."
 msgstr "您可以在此处将来自各种来源的现有书签收藏集导入 Readeck。"
 
-#: internal/bookmarks/routes/x-import.templ:125
+#: internal/bookmarks/routes/x-import.templ:132
 msgid "Import status"
 msgstr "导入状态"
 
-#: internal/bookmarks/routes/x-import.templ:145
+#: internal/bookmarks/routes/x-import.templ:152
 msgid "Import operation will launch momentarily."
 msgstr "导入操作即将开始。"
 
-#: internal/bookmarks/routes/x-import.templ:147
+#: internal/bookmarks/routes/x-import.templ:154
 msgid "Import operation has started!"
 msgstr "导入操作已经开始！"
 
-#: internal/bookmarks/routes/x-import.templ:151
+#: internal/bookmarks/routes/x-import.templ:158
 msgid "You can keep using Readeck while the import is running."
 msgstr "您可以在导入过程中继续使用 Readeck。"
 
-#: internal/bookmarks/routes/x-import.templ:162
+#: internal/bookmarks/routes/x-import.templ:169
 msgid "Import is finished!"
 msgstr "导入完成！"
 
-#: internal/bookmarks/routes/x-import.templ:165
+#: internal/bookmarks/routes/x-import.templ:172
 #, python-format
 msgid ""
 "\n"
-"\t\t\t\t\t\tYour bookmarks are now available in your <a class=\"%s\" href=\"%s\">bookmark list</a>.\n"
+"\t\t\t\t\t\tYour bookmarks are now available in your <a class=\"%s\" href=\"%s\">bookmark "
+"list</a>.\n"
 "\t\t\t\t\t"
 msgstr ""
 "\n"
@@ -2127,87 +2582,123 @@ msgstr "将在几秒钟内移除标签。"
 msgid "Display options"
 msgstr "显示选项"
 
-#: internal/bookmarks/routes/x-reader-control.templ:34
+#: internal/bookmarks/routes/x-reader-control.templ:32
+msgid "Images per row"
+msgstr "每行图片数"
+
+#: internal/bookmarks/routes/x-reader-control.templ:42
 msgid "Width"
 msgstr "宽度"
 
-#: internal/bookmarks/routes/x-reader-control.templ:35
+#: internal/bookmarks/routes/x-reader-control.templ:43
 msgid "Current Width"
 msgstr "当前宽度"
 
-#: internal/bookmarks/routes/x-reader-control.templ:36
+#: internal/bookmarks/routes/x-reader-control.templ:44
 msgid "Decrease width"
 msgstr "减小宽度"
 
-#: internal/bookmarks/routes/x-reader-control.templ:37
+#: internal/bookmarks/routes/x-reader-control.templ:45
 msgid "Increase width"
 msgstr "增大宽度"
 
-#: internal/bookmarks/routes/x-reader-control.templ:42
+#: internal/bookmarks/routes/x-reader-control.templ:50
 msgid "Size"
 msgstr "大小"
 
-#: internal/bookmarks/routes/x-reader-control.templ:43
+#: internal/bookmarks/routes/x-reader-control.templ:51
 msgid "Current font size"
 msgstr "当前字号"
 
-#: internal/bookmarks/routes/x-reader-control.templ:44
+#: internal/bookmarks/routes/x-reader-control.templ:52
 msgid "Decrease font size"
 msgstr "减小字号"
 
-#: internal/bookmarks/routes/x-reader-control.templ:45
+#: internal/bookmarks/routes/x-reader-control.templ:53
 msgid "Increase font size"
 msgstr "增大字号"
 
-#: internal/bookmarks/routes/x-reader-control.templ:50
+#: internal/bookmarks/routes/x-reader-control.templ:58
 msgid "Line height"
 msgstr "行高"
 
-#: internal/bookmarks/routes/x-reader-control.templ:51
+#: internal/bookmarks/routes/x-reader-control.templ:59
 msgid "Current line height"
 msgstr "当前行高"
 
-#: internal/bookmarks/routes/x-reader-control.templ:52
+#: internal/bookmarks/routes/x-reader-control.templ:60
 msgid "Decrease line height"
 msgstr "减小行高"
 
-#: internal/bookmarks/routes/x-reader-control.templ:53
+#: internal/bookmarks/routes/x-reader-control.templ:61
 msgid "Increase line height"
 msgstr "增大行高"
 
-#: internal/bookmarks/routes/x-reader-control.templ:58
+#: internal/bookmarks/routes/x-reader-control.templ:66
 msgid "Justify"
 msgstr "对齐"
 
-#: internal/bookmarks/routes/x-reader-control.templ:59
+#: internal/bookmarks/routes/x-reader-control.templ:67
 msgid "Justify text"
 msgstr "对齐文本"
 
-#: internal/bookmarks/routes/x-reader-control.templ:60
+#: internal/bookmarks/routes/x-reader-control.templ:68
 msgid "Don't justify text"
 msgstr "不对齐文本"
 
-#: internal/bookmarks/routes/x-reader-control.templ:65
+#: internal/bookmarks/routes/x-reader-control.templ:73
 msgid "Hyphenation"
 msgstr "连字符"
 
-#: internal/bookmarks/routes/x-reader-control.templ:66
+#: internal/bookmarks/routes/x-reader-control.templ:74
 msgid "With hyphenation"
 msgstr "启用连字符"
 
-#: internal/bookmarks/routes/x-reader-control.templ:67
+#: internal/bookmarks/routes/x-reader-control.templ:75
 msgid "Without hyphenation"
 msgstr "禁用连字符"
 
-#: internal/bookmarks/routes/x-reader-control.templ:82
+#: internal/bookmarks/routes/x-reader-control.templ:90
 msgid "Font"
 msgstr "字体"
 
-#: internal/bookmarks/routes/x-sidebar.templ:42
+#: internal/bookmarks/routes/x-sidebar.templ:53
+msgid "Summarize the article, or let AI remove ads, navigation and extra links."
+msgstr "总结文章内容，或让 AI 去除广告、导航和多余链接。"
+
+#: internal/bookmarks/routes/x-sidebar.templ:59
+msgid "Ask AI, or type an edit instruction"
+msgstr "向 AI 提问，或输入整理指令"
+
+#: internal/bookmarks/routes/x-sidebar.templ:63
+msgid "Deep thinking"
+msgstr "深度思考"
+
+#: internal/bookmarks/routes/x-sidebar.templ:70
+msgid "Clean article"
+msgstr "整理正文"
+
+#: internal/bookmarks/routes/x-sidebar.templ:82
+msgid "Cover image"
+msgstr "封面图"
+
+#: internal/bookmarks/routes/x-sidebar.templ:83
+msgid "Paste an image URL"
+msgstr "粘贴图片 URL"
+
+#: internal/bookmarks/routes/x-sidebar.templ:86
+msgid "Use first image"
+msgstr "使用首图"
+
+#: internal/bookmarks/routes/x-sidebar.templ:88
+msgid "Set as cover"
+msgstr "设为封面"
+
+#: internal/bookmarks/routes/x-sidebar.templ:98
 msgid "Errors occurred during extraction."
 msgstr "提取过程中出错。"
 
-#: internal/bookmarks/routes/x-sidebar.templ:49
+#: internal/bookmarks/routes/x-sidebar.templ:105
 msgid ""
 "\n"
 "\t\t\t\t\t\tDepending on the error, Readeck's browser extension may provide\n"
@@ -2217,60 +2708,75 @@ msgstr ""
 "\t\t\t\t\t\t根据错误情况，Readeck 的\n"
 "\t\t\t\t\t\t浏览器扩展可能会提供解决方法。"
 
-#: internal/bookmarks/routes/x-sidebar.templ:65
+#: internal/bookmarks/routes/x-sidebar.templ:121
 msgid "View log"
 msgstr "查看日志"
 
-#: internal/bookmarks/routes/x-sidebar.templ:100
+#: internal/bookmarks/routes/x-sidebar.templ:156
 msgid "Mark as unread"
 msgstr "标记为未读"
 
-#: internal/bookmarks/routes/x-sidebar.templ:101
+#: internal/bookmarks/routes/x-sidebar.templ:157
 msgid "Mark as read"
 msgstr "标记为已读"
 
-#: internal/bookmarks/routes/x-sidebar.templ:172
-#: internal/bookmarks/routes/x-sidebar.templ:175
+#: internal/bookmarks/routes/x-sidebar.templ:230 internal/bookmarks/routes/x-sidebar.templ:265
+msgid "Copy Markdown to clipboard"
+msgstr "复制 Markdown 全文到剪贴板"
+
+#: internal/bookmarks/routes/x-sidebar.templ:249 internal/bookmarks/routes/x-sidebar.templ:252
 msgid "Export and Share"
 msgstr "导出和分享"
 
-#: internal/bookmarks/routes/x-sidebar.templ:194
+#: internal/bookmarks/routes/x-sidebar.templ:273
+msgid "Download Markdown for Obsidian"
+msgstr "下载 Markdown（用于 Obsidian）"
+
+#: internal/bookmarks/routes/x-sidebar.templ:277
+msgid "Download Markdown"
+msgstr "下载 Markdown"
+
+#: internal/bookmarks/routes/x-sidebar.templ:285
+msgid "Markdown with offline images"
+msgstr "含离线图片的 Markdown"
+
+#: internal/bookmarks/routes/x-sidebar.templ:289
+msgid "Download Markdown (with images)"
+msgstr "下载 Markdown（含图片）"
+
+#: internal/bookmarks/routes/x-sidebar.templ:308
 msgid "Share by Link"
 msgstr "通过链接分享"
 
-#: internal/bookmarks/routes/x-sidebar.templ:206
+#: internal/bookmarks/routes/x-sidebar.templ:320
 msgid "Send article by Email"
 msgstr "通过电子邮件发送文章"
 
-#: internal/bookmarks/routes/x-sidebar.templ:217
+#: internal/bookmarks/routes/x-sidebar.templ:331
 msgid "Send e-book by Email"
 msgstr "通过电子邮件发送电子书"
 
-#: internal/bookmarks/routes/x-sidebar.templ:296
+#: internal/bookmarks/routes/x-sidebar.templ:410
 msgid "Initial URL:"
 msgstr "初始 URL："
 
-#: internal/bookmarks/routes/x-sidebar.templ:347
+#: internal/bookmarks/routes/x-sidebar.templ:461
 msgid "Add a label"
 msgstr "添加标签"
 
-#: internal/bookmarks/routes/x-sidebar.templ:368
-msgid "Add label"
-msgstr "添加标签"
-
-#: internal/bookmarks/routes/x-sidebar.templ:392
+#: internal/bookmarks/routes/x-sidebar.templ:506
 msgid "Remove label"
 msgstr "移除标签"
 
-#: internal/bookmarks/routes/x-sidebar.templ:410
+#: internal/bookmarks/routes/x-sidebar.templ:524
 msgid "Start selecting text in the article to create a new highlight."
 msgstr "在文章中选择文本以创建新的高亮。"
 
-#: internal/bookmarks/routes/x-sidebar.templ:442
+#: internal/bookmarks/routes/x-sidebar.templ:556
 msgid "Delete highlight"
 msgstr "删除高亮"
 
-#: internal/bookmarks/routes/x-sidebar.templ:460
+#: internal/bookmarks/routes/x-sidebar.templ:574
 msgid "Links"
 msgstr "链接"
 
@@ -2287,11 +2793,10 @@ msgstr "全部书签"
 msgid "Readeck"
 msgstr "Readeck"
 
-#: internal/dashboard/x-dashboard.templ:74 internal/profile/views.go:98
-#: internal/profile/views.go:151 internal/profile/views.go:187
-#: internal/profile/views.go:228 internal/profile/views.go:239
-#: internal/profile/views.go:290 internal/profile/views.go:342
-#: internal/profile/views.go:371 internal/profile/x-base.templ:20
+#: internal/dashboard/x-dashboard.templ:74 internal/profile/views.go:103 internal/profile/views.go:156
+#: internal/profile/views.go:192 internal/profile/views.go:233 internal/profile/views.go:244
+#: internal/profile/views.go:295 internal/profile/views.go:347 internal/profile/views.go:376
+#: internal/profile/x-base.templ:20
 msgid "Profile"
 msgstr "个人资料"
 
@@ -2332,8 +2837,7 @@ msgstr "发现应用程序"
 msgid "Readeck in your Browser"
 msgstr "浏览器中的 Readeck"
 
-#: internal/docs/http.go:257 internal/docs/x-about.templ:53
-#: internal/docs/x-base.templ:43
+#: internal/docs/http.go:257 internal/docs/x-about.templ:53 internal/docs/x-base.templ:43
 msgid "About Readeck"
 msgstr "关于 Readeck"
 
@@ -2490,70 +2994,68 @@ msgstr "导入文件必须只包含一个用户"
 msgid "invalid password"
 msgstr "无效的密码"
 
-#: internal/profile/forms.go:357
+#: internal/profile/forms.go:402
 msgid "username does not match"
 msgstr "用户名不匹配"
 
-#: internal/profile/views.go:89
+#: internal/profile/views.go:93
 msgid "Profile updated."
 msgstr "个人资料已更新。"
 
-#: internal/profile/views.go:131
+#: internal/profile/views.go:136
 msgid "Your password was changed."
 msgstr "您的密码已更改。"
 
-#: internal/profile/views.go:142
+#: internal/profile/views.go:147
 msgid "Your verification code was removed."
 msgstr "您的验证码已移除。"
 
-#: internal/profile/views.go:152 internal/profile/views.go:188
-#: internal/profile/x-base.templ:26
+#: internal/profile/views.go:157 internal/profile/views.go:193 internal/profile/x-base.templ:26
 msgid "Security"
 msgstr "安全"
 
-#: internal/profile/views.go:181
+#: internal/profile/views.go:186
 msgid "Verification Code is now enabled."
 msgstr "验证码已启用。"
 
-#: internal/profile/views.go:189
+#: internal/profile/views.go:194
 msgid "Verification Code"
 msgstr "验证码"
 
-#: internal/profile/views.go:229 internal/profile/x-applications.templ:10
-#: internal/profile/x-base.templ:33
+#: internal/profile/views.go:234 internal/profile/x-applications.templ:10
+#: internal/profile/x-base.templ:41
 msgid "Applications"
 msgstr "应用程序"
 
-#: internal/profile/views.go:240 internal/profile/views.go:291
-#: internal/profile/x-base.templ:39
+#: internal/profile/views.go:245 internal/profile/views.go:296 internal/profile/x-base.templ:47
 msgid "API Tokens"
 msgstr "API 令牌"
 
-#: internal/profile/views.go:255
+#: internal/profile/views.go:260
 msgid "An error occurred while creating your token."
 msgstr "创建令牌时出错。"
 
-#: internal/profile/views.go:260
+#: internal/profile/views.go:265
 msgid "New token created."
 msgstr "新令牌已创建。"
 
-#: internal/profile/views.go:275
+#: internal/profile/views.go:280
 msgid "Token was updated."
 msgstr "令牌已更新。"
 
-#: internal/profile/views.go:343 internal/profile/x-base.templ:51
-#: internal/profile/x-export.templ:11
+#: internal/profile/views.go:348 internal/profile/x-base.templ:65 internal/profile/x-export.templ:11
 msgid "Export"
 msgstr "导出"
 
-#: internal/profile/views.go:361
+#: internal/profile/views.go:366
 msgid "Profile imported."
 msgstr "个人资料已导入。"
 
 #: internal/profile/x-applications.templ:15
 msgid ""
 "\n"
-"\t\t\t\t\tApplications are registered clients that have permissions to access your Readeck account.\n"
+"\t\t\t\t\tApplications are registered clients that have permissions to access your Readeck "
+"account.\n"
 "\t\t\t\t\tIf there are applications you do not recognize here, or an application is misbehaving,\n"
 "\t\t\t\t\tyou can revoke its access.\n"
 "\t\t\t\t"
@@ -2739,13 +3241,61 @@ msgstr ""
 "\t\t\t\t\t\t\t\t\t\t必须在您的 Kindle 账号中批准以下电子邮件地址：\n"
 "\t\t\t\t\t\t\t\t\t"
 
+#: internal/profile/x-profile.templ:107
+msgid "Enable AI cleanup"
+msgstr "启用 AI 助手与整理"
+
+#: internal/profile/x-profile.templ:109
+msgid "Adds an “AI cleanup” button to bookmarks and the batch bar."
+msgstr "在书签阅读页、列表页和批量操作栏显示 AI 助手入口。"
+
+#: internal/profile/x-profile.templ:112
+msgid "Provider"
+msgstr "服务商"
+
+#: internal/profile/x-profile.templ:114
+msgid "OpenAI, DeepSeek, Moonshot, SiliconFlow, Ollama, Anthropic or any OpenAI-compatible endpoint."
+msgstr "支持 OpenAI、DeepSeek、Moonshot、硅基流动、Ollama、Anthropic 或任意 OpenAI 兼容接口。"
+
+#: internal/profile/x-profile.templ:117
+msgid "Base URL"
+msgstr "接口地址（Base URL）"
+
+#: internal/profile/x-profile.templ:119
+msgid "Leave empty for the provider default. SiliconFlow: https://api.siliconflow.cn/v1"
+msgstr "留空使用服务商默认地址。硅基流动示例：https://api.siliconflow.cn/v1"
+
+#: internal/profile/x-profile.templ:122
+msgid "Model"
+msgstr "模型名称"
+
+#: internal/profile/x-profile.templ:124
+msgid "Leave empty for the provider default."
+msgstr "留空使用服务商默认模型。"
+
+#: internal/profile/x-profile.templ:127
+msgid "Vision model"
+msgstr "视觉模型"
+
+#: internal/profile/x-profile.templ:129
+msgid "Optional multimodal model for reading text from images."
+msgstr "可选，用于图片文字识别（OCR）的多模态模型。"
+
+#: internal/profile/x-profile.templ:132
+msgid "API key"
+msgstr "API 密钥"
+
+#: internal/profile/x-profile.templ:138
+msgid "Stored on this server. Leave empty to keep the current key."
+msgstr "加密保存在当前服务器中；留空则保留现有密钥。"
+
+#: internal/profile/x-profile.templ:144
+msgid "Test connection"
+msgstr "测试连接"
+
 #: internal/profile/x-security.templ:25
 msgid "Change my password"
 msgstr "更改我的密码"
-
-#: internal/profile/x-security.templ:27
-msgid "Current password"
-msgstr "当前密码"
 
 #: internal/profile/x-security.templ:49
 msgid "Verification Code (TOTP)"
@@ -2926,7 +3476,8 @@ msgstr "或者，您可以将此令牌用作 HTTP 基本身份验证的密码。
 #: internal/profile/x-tokens.templ:222
 msgid ""
 "\n"
-"\t\t\t\tFor example, if an application only accepts a username and password, you can provide this token as a password.\n"
+"\t\t\t\tFor example, if an application only accepts a username and password, you can provide this"
+" token as a password.\n"
 "\t\t\t\tThe username is ignored and can be anything, including an empty value.\n"
 "\t\t\t"
 msgstr ""
@@ -2934,6 +3485,121 @@ msgstr ""
 "\t\t\t\t例如，如果某个应用程序仅接受用户名和密码，您可以将此令牌作为密码提供。\n"
 "\t\t\t\t用户名将被忽略，可以是任何内容，包括空值。\n"
 "\t\t\t"
+
+#: internal/sitecookies/x-sitecookies.templ:31
+msgid "Delete these cookies?"
+msgstr "确定删除该站点的 Cookie 吗？"
+
+#: internal/sitecookies/x-sitecookies.templ:32
+msgid "Settings saved."
+msgstr "设置已保存。"
+
+#: internal/sitecookies/x-sitecookies.templ:33
+msgid "Syncing..."
+msgstr "正在同步…"
+
+#: internal/sitecookies/x-sitecookies.templ:34
+msgid "Sync complete — reloading..."
+msgstr "同步完成，正在刷新…"
+
+#: internal/sitecookies/x-sitecookies.templ:35
+msgid "Sync failed: "
+msgstr "同步失败："
+
+#: internal/sitecookies/x-sitecookies.templ:36 internal/sitecookies/x-sitecookies.templ:159
+msgid "Add a cookie"
+msgstr "添加 Cookie"
+
+#: internal/sitecookies/x-sitecookies.templ:37 internal/sitecookies/x-sitecookies.templ:137
+msgid "Edit cookie"
+msgstr "编辑 Cookie"
+
+#: internal/sitecookies/x-sitecookies.templ:42
+msgid ""
+"Store login cookies for sites that require authentication, such as Xiaohongshu and Zhihu. Cookies"
+" are matched by domain and injected when a bookmark is fetched."
+msgstr "为需要登录的站点（如小红书、知乎）保存登录 Cookie。Cookie 按域名匹配，并在抓取书签时自动注入。"
+
+#: internal/sitecookies/x-sitecookies.templ:48
+msgid "Saved cookies"
+msgstr "已保存的 Cookie"
+
+#: internal/sitecookies/x-sitecookies.templ:58
+msgid "Filter by domain..."
+msgstr "按域名筛选…"
+
+#: internal/sitecookies/x-sitecookies.templ:66
+msgid "Source"
+msgstr "来源"
+
+#: internal/sitecookies/x-sitecookies.templ:68
+msgid "All sources"
+msgstr "全部来源"
+
+#: internal/sitecookies/x-sitecookies.templ:69 internal/sitecookies/x-sitecookies.templ:110
+msgid "Manual"
+msgstr "手动添加"
+
+#: internal/sitecookies/x-sitecookies.templ:77
+msgid "No cookies saved yet."
+msgstr "尚未保存 Cookie。"
+
+#: internal/sitecookies/x-sitecookies.templ:123
+#, python-format
+msgid "Updated on: %s"
+msgstr "更新于：%s"
+
+#: internal/sitecookies/x-sitecookies.templ:172
+msgid "Domain"
+msgstr "域名"
+
+#: internal/sitecookies/x-sitecookies.templ:184
+msgid "Matches the domain and all its subdomains (e.g. xiaohongshu.com, zhihu.com)."
+msgstr "自动匹配该域名及其所有子域名（例如 xiaohongshu.com、zhihu.com）。"
+
+#: internal/sitecookies/x-sitecookies.templ:188
+msgid "Name (optional)"
+msgstr "名称（可选）"
+
+#: internal/sitecookies/x-sitecookies.templ:195
+msgid "Account remark"
+msgstr "账号备注"
+
+#: internal/sitecookies/x-sitecookies.templ:201
+msgid "Cookie value"
+msgstr "Cookie 值"
+
+#: internal/sitecookies/x-sitecookies.templ:216
+msgid "Custom Referer (optional)"
+msgstr "自定义 Referer（可选）"
+
+#: internal/sitecookies/x-sitecookies.templ:229
+msgid "Save cookie"
+msgstr "保存 Cookie"
+
+#: internal/sitecookies/x-sitecookies.templ:246
+msgid "Sync cookies from a CookieCloud server using end-to-end encryption."
+msgstr "使用端到端加密从 CookieCloud 服务器同步 Cookie。"
+
+#: internal/sitecookies/x-sitecookies.templ:255
+msgid "Server URL"
+msgstr "服务器地址"
+
+#: internal/sitecookies/x-sitecookies.templ:267
+msgid "Password / encryption key"
+msgstr "密码 / 加密密钥"
+
+#: internal/sitecookies/x-sitecookies.templ:276
+msgid "Enable CookieCloud sync"
+msgstr "启用 CookieCloud 同步"
+
+#: internal/sitecookies/x-sitecookies.templ:280
+msgid "Save settings"
+msgstr "保存设置"
+
+#: internal/sitecookies/x-sitecookies.templ:287
+msgid "Sync now"
+msgstr "立即同步"
 
 #: pkg/forms/forms.go:28
 msgid "an unexpected error has occurred"
@@ -3198,66 +3864,6 @@ msgctxt "datetime"
 msgid "%H:%M:%S"
 msgstr "%H:%M:%S"
 
-msgid "Download Markdown for Obsidian"
-msgstr "下载 Markdown（用于 Obsidian）"
-
-msgid "Download Markdown"
-msgstr "下载 Markdown"
-
-msgid "Download Markdown (with images)"
-msgstr "下载 Markdown（含图片）"
-
-msgid "Markdown with offline images"
-msgstr "含离线图片的 Markdown"
-
-msgid "Copy Markdown to clipboard"
-msgstr "复制 Markdown 全文到剪贴板"
-
-msgid "Site Cookies"
-msgstr "站点 Cookie"
-
-msgid "Store login cookies for sites that require authentication, such as Xiaohongshu and Zhihu. Cookies are matched by domain and injected when a bookmark is fetched."
-msgstr "为需要登录的站点（如小红书、知乎）保存登录 Cookie。Cookie 按域名匹配，并在抓取书签时自动注入。"
-
-msgid "Saved cookies"
-msgstr "已保存的 Cookie"
-
-msgid "No cookies saved yet."
-msgstr "尚未保存 Cookie。"
-
-msgid "Add a cookie"
-msgstr "添加 Cookie"
-
-msgid "Domain (e.g. xiaohongshu.com)"
-msgstr "域名（如 xiaohongshu.com）"
-
-msgid "Name (optional)"
-msgstr "名称（可选）"
-
-msgid "Cookie value"
-msgstr "Cookie 值"
-
-msgid "Save cookie"
-msgstr "保存 Cookie"
-
-msgid "Sync cookies from a CookieCloud server using end-to-end encryption."
-msgstr "使用端到端加密从 CookieCloud 服务器同步 Cookie。"
-
-msgid "Server URL"
-msgstr "服务器地址"
-
-msgid "Password / encryption key"
-msgstr "密码 / 加密密钥"
-
-msgid "Enable CookieCloud sync"
-msgstr "启用 CookieCloud 同步"
-
-msgid "Save settings"
-msgstr "保存设置"
-
-msgid "Sync now"
-msgstr "立即同步"
-
 #~ msgid "Invalid Content-Type"
 #~ msgstr "无效Content-Type"
 
@@ -3489,400 +4095,6 @@ msgstr "立即同步"
 #~ msgid "To"
 #~ msgstr ""
 
-msgid "Edit content"
-msgstr "编辑正文"
+#~ msgid "Domain (e.g. xiaohongshu.com)"
+#~ msgstr "域名（如 xiaohongshu.com）"
 
-msgid "Edit content: %s"
-msgstr "编辑正文：%s"
-
-msgid "Content updated"
-msgstr "正文已保存"
-
-msgid "Unable to save the content"
-msgstr "正文保存失败"
-
-msgid "Raw HTML of the archived article. Images use ./_resources/ paths."
-msgstr "这里直接编辑归档正文的 HTML。图片地址形如 ./_resources/xxx.jpg，请勿改动，否则图片会失效。"
-
-msgid "Edit the article content"
-msgstr "编辑正文内容"
-
-msgid ""
-"Click in the article and edit it as you read it. Images keep pointing at the "
-"archive with ./_resources/ paths."
-msgstr "直接在正文里点一下就能改，看到的就是归档后的样子。图片仍然指向归档目录（./_resources/…），不要在可视化模式里删除它们的地址。"
-
-msgid "Formatting"
-msgstr "格式"
-
-msgid "Bold"
-msgstr "加粗"
-
-msgid "Italic"
-msgstr "斜体"
-
-msgid "Underline"
-msgstr "下划线"
-
-msgid "Heading 2"
-msgstr "二级标题"
-
-msgid "Heading 3"
-msgstr "三级标题"
-
-msgid "Paragraph"
-msgstr "正文段落"
-
-msgid "Quote"
-msgstr "引用"
-
-msgid "Bullet list"
-msgstr "无序列表"
-
-msgid "Numbered list"
-msgstr "有序列表"
-
-msgid "Link"
-msgstr "链接"
-
-msgid "Image"
-msgstr "图片"
-
-msgid "Separator"
-msgstr "分隔线"
-
-msgid "Clear formatting"
-msgstr "清除格式"
-
-msgid "Redo"
-msgstr "重做"
-
-msgid "Edit the raw HTML instead"
-msgstr "切换到 HTML 源码"
-
-msgid "No readable content was saved"
-msgstr "没有保存到可读正文"
-
-msgid "This page is rendered by JavaScript or requires a login. Open the original page, or save it again with the browser extension."
-msgstr "这个页面由脚本渲染或需要登录，服务端没有抓到正文。可以打开原网页阅读，或用浏览器扩展重新保存。"
-
-msgid "Bookmark cover"
-msgstr "书签封面"
-
-msgid "Cover"
-msgstr "封面"
-
-msgid "Set a cover image for this bookmark. It is stored with the bookmark and used on cards and in the reader."
-msgstr "为这本书签设置封面。图片会存进书签归档，列表卡片和阅读页都会使用它。"
-
-msgid "Image file"
-msgstr "图片文件"
-
-msgid "JPEG, PNG, GIF, WebP, BMP or TIFF, up to 20 MB."
-msgstr "支持 JPEG、PNG、GIF、WebP、BMP、TIFF，最大 20 MB。"
-
-msgid "Image URL"
-msgstr "图片直链"
-
-msgid "Paste a direct link to an image."
-msgstr "粘贴一张图片的直接链接。"
-
-msgid "Remove the current cover"
-msgstr "移除当前封面"
-
-msgid "Save cover"
-msgstr "保存封面"
-
-msgid "Choose an image file or enter an image URL."
-msgstr "请选择图片文件，或填写图片直链。"
-
-msgid "The cover was updated."
-msgstr "封面已更新。"
-
-msgid "This image is too large."
-msgstr "这张图片太大了。"
-
-msgid "Unable to download this image."
-msgstr "无法下载这张图片。"
-
-msgid "Enter a valid image URL."
-msgstr "请填写有效的图片直链。"
-
-msgid "Unable to read this image. Use a JPEG, PNG, GIF, WebP, BMP or TIFF file."
-msgstr "无法读取这张图片。请使用 JPEG、PNG、GIF、WebP、BMP 或 TIFF 文件。"
-
-msgid "Saved HTML Page"
-msgstr "本地 HTML 网页"
-
-msgid "Import a local .html page as one bookmark"
-msgstr "把一个本地 .html 网页导入为一条书签"
-
-msgid "Import a saved HTML page"
-msgstr "导入本地保存的网页"
-
-msgid "Upload a page saved with your browser (Save page as…). Readeck turns the file into a single bookmark and does not fetch the page again."
-msgstr "上传浏览器“网页另存为”得到的 HTML 文件。Readeck 会把它作为一条书签，不会重新抓取。"
-
-msgid "This is different from Browser Bookmarks: that importer reads a bookmarks export and fetches every link."
-msgstr "这和“浏览器书签”不同：那个导入的是书签导出文件，并会逐条抓取链接。"
-
-msgid "Original page URL (optional)"
-msgstr "原网页地址（可选）"
-
-msgid "Used to resolve relative pictures and to avoid duplicates. Leave empty to use the canonical URL in the file."
-msgstr "用于解析相对图片地址和去重。留空则使用文件里的 canonical 地址。"
-
-msgid "This file is too large. The limit is 64 MB."
-msgstr "这个文件太大了，上限是 64 MB。"
-
-msgid "selected"
-msgstr "已选择"
-
-msgid "Select all"
-msgstr "全选"
-
-msgid "Invert selection"
-msgstr "反选"
-
-msgid "Select"
-msgstr "选择"
-
-msgid "AI cleanup"
-msgstr "AI 整理"
-
-msgid "Ask AI to clean this article"
-msgstr "让 AI 整理这篇文章"
-
-msgid "AI is not configured."
-msgstr "AI 尚未配置。"
-
-msgid "Could not read the saved article."
-msgstr "读取已保存正文失败。"
-
-msgid "There is no text to clean."
-msgstr "没有可整理的正文。"
-
-msgid "AI cleanup failed: %s"
-msgstr "AI 整理失败：%s"
-
-msgid "AI returned an empty article."
-msgstr "AI 返回了空正文。"
-
-msgid "Could not save the cleaned article."
-msgstr "保存整理后的正文失败。"
-
-msgid "The article was cleaned but the bookmark could not be updated."
-msgstr "正文已整理，但书签信息更新失败。"
-
-msgid "AI cleanup finished."
-msgstr "AI 整理完成。"
-
-msgid "Enable AI cleanup"
-msgstr "启用 AI 整理"
-
-msgid "Adds an “AI cleanup” button to bookmarks and the batch bar."
-msgstr "在书签页和批量条增加「AI 整理」按钮。"
-
-msgid "Provider"
-msgstr "服务商"
-
-msgid "Base URL"
-msgstr "接口地址"
-
-msgid "Model"
-msgstr "模型"
-
-msgid "API key"
-msgstr "API Key"
-
-msgid "Stored on this server. Leave empty to keep the current key."
-msgstr "保存在本服务端；留空表示不修改现有 Key。"
-
-msgid "OpenAI, DeepSeek, Moonshot, SiliconFlow, Ollama, Anthropic or any OpenAI-compatible endpoint."
-msgstr "OpenAI、DeepSeek、Moonshot、硅基流动、Ollama、Anthropic，或任意 OpenAI-compatible 接口。"
-
-msgid "Leave empty for the provider default. SiliconFlow: https://api.siliconflow.cn/v1"
-msgstr "留空用服务商默认值。硅基流动：https://api.siliconflow.cn/v1"
-
-msgid "Leave empty for the provider default."
-msgstr "留空用服务商默认值。"
-
-msgid "Folders"
-msgstr "文件夹"
-
-msgid "Folders can be nested. A bookmark belongs to one folder; deleting a folder moves its bookmarks to the root."
-msgstr "文件夹可以多层嵌套；每个书签属于一个文件夹，删除文件夹时书签会回到根目录。"
-
-msgid "Parent folder"
-msgstr "上级文件夹"
-
-msgid "Root"
-msgstr "根目录"
-
-msgid "Create folder"
-msgstr "新建文件夹"
-
-msgid "No folders yet."
-msgstr "还没有文件夹。"
-
-msgid "subfolders"
-msgstr "个子文件夹"
-
-msgid "Rename"
-msgstr "重命名"
-
-msgid "Folder"
-msgstr "文件夹"
-
-msgid "Move"
-msgstr "移动"
-
-msgid "Could not create the folder."
-msgstr "创建文件夹失败。"
-
-msgid "Folder created."
-msgstr "文件夹已创建。"
-
-msgid "Could not rename the folder."
-msgstr "重命名文件夹失败。"
-
-msgid "Folder renamed."
-msgstr "文件夹已重命名。"
-
-msgid "Could not delete the folder."
-msgstr "删除文件夹失败。"
-
-msgid "Folder deleted; its bookmarks were moved to the root."
-msgstr "文件夹已删除，书签已移到根目录。"
-
-msgid "AI assistant"
-msgstr "AI 助手"
-
-msgid "Summarize"
-msgstr "总结"
-
-msgid "Clean article"
-msgstr "整理正文"
-
-msgid "Remove links"
-msgstr "去链接"
-
-msgid "Optional instruction, e.g. keep only the recipe"
-msgstr "可选要求，例如：只保留菜谱"
-
-msgid "Test connection"
-msgstr "测试连接"
-
-msgid "Summarize the article, or let AI remove ads, navigation and extra links."
-msgstr "总结文章，或让 AI 去掉广告、导航和多余链接。"
-
-msgid "Summarize the filtered list, tag the selected bookmarks, or ask which bookmarks answer a question."
-msgstr "总结当前筛选结果、给选中的书签打标签，或提问让 AI 找出相关收藏。"
-
-msgid "e.g. which bookmarks are about Go? / summarize these articles"
-msgstr "例如：哪些收藏和 Go 有关？/ 总结这些文章"
-
-msgid "Tag selected"
-msgstr "给选中打标签"
-
-msgid "Ask"
-msgstr "提问"
-
-msgid "Could not lock the folder: %s"
-msgstr "锁定文件夹失败：%s"
-
-msgid "Folder locked."
-msgstr "文件夹已锁定。"
-
-msgid "Wrong password."
-msgstr "密码错误。"
-
-msgid "Folder unlocked for this session."
-msgstr "文件夹已在本次会话解锁。"
-
-msgid "Could not remove the folder lock."
-msgstr "移除文件夹密码失败。"
-
-msgid "Folder lock removed."
-msgstr "文件夹密码已移除。"
-
-msgid "Lock again"
-msgstr "重新锁定"
-
-msgid "Remove lock"
-msgstr "移除密码"
-
-msgid "Set password and lock"
-msgstr "设置密码并锁定"
-
-msgid "Lock"
-msgstr "锁定"
-
-msgid "Locked"
-msgstr "已锁定"
-
-msgid "Unlocked"
-msgstr "已解锁"
-
-msgid "Unlock the folder before deleting it."
-msgstr "请先解锁文件夹再删除。"
-
-msgid "Move to folder"
-msgstr "移动到文件夹"
-
-msgid "Send"
-msgstr "发送"
-
-msgid "Deep thinking"
-msgstr "深度思考"
-
-msgid "Ask AI, or type an edit instruction"
-msgstr "向 AI 提问，或输入整理要求"
-
-msgid "Ask your bookmarks"
-msgstr "和你的收藏对话"
-
-msgid "Current filter"
-msgstr "当前筛选"
-
-msgid "Talk to your bookmarks"
-msgstr "和收藏聊一聊"
-
-msgid "Uses the current filter or selected bookmarks"
-msgstr "使用当前筛选或已选书签"
-
-msgid "Choose where this bookmark should live."
-msgstr "选择这个书签要放到哪里。"
-
-msgid "New folder"
-msgstr "新建文件夹"
-
-msgid "Organize bookmarks into nested folders."
-msgstr "把书签整理到多级文件夹里。"
-
-msgid "All bookmarks"
-msgstr "全部书签"
-
-msgid "Open full list"
-msgstr "打开完整列表"
-
-msgid "Loading bookmarks…"
-msgstr "正在加载书签…"
-
-msgid "Manage folders"
-msgstr "管理文件夹"
-
-msgid "Folder settings"
-msgstr "文件夹设置"
-
-msgid "Create folders, rename them, or lock folders with a password."
-msgstr "新建、重命名文件夹，或给文件夹设置密码锁。"
-
-msgid "All folders"
-msgstr "所有文件夹"
-
-msgid "Vision model"
-msgstr "视觉模型"
-
-msgid "Optional multimodal model for reading text from images."
-msgstr "可选：用于识别图片文字的多模态模型，例如 Qwen/Qwen3-VL-8B-Instruct。"

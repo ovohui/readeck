@@ -29,7 +29,7 @@ templ (_ Views) Menu() {
 		if HasPermission(ctx, "web:sitecookies", "read") {
 			<li>
 				<a href={ URL(ctx, "/cookies") } data-current={ PathIs(ctx, "/cookies") }>
-					@Icon("o-key")
+					@Icon("o-cookie")
 					{ L(ctx).Gettext("Site Cookies") }
 				</a>
 			</li>

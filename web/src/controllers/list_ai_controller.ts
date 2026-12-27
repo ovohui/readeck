@@ -1,4 +1,4 @@
-﻿// SPDX-FileCopyrightText: © 2026 Readeck custom build
+// SPDX-FileCopyrightText: © 2026 Readeck custom build
 //
 // SPDX-License-Identifier: AGPL-3.0-only
 
@@ -13,19 +13,28 @@ export default class extends Controller<HTMLElement> {
   static override targets = ["drawer", "toggle", "question", "status", "result", "context"]
   static override values = {url: String}
 
-  declare readonly drawerTarget: HTMLDetailsElement
+  declare readonly drawerTarget: HTMLElement
+  declare readonly hasDrawerTarget: boolean
   declare readonly toggleTarget: HTMLButtonElement
   declare readonly hasToggleTarget: boolean
   declare readonly questionTarget: HTMLTextAreaElement
+  declare readonly hasQuestionTarget: boolean
   declare readonly statusTarget: HTMLElement
+  declare readonly hasStatusTarget: boolean
   declare readonly resultTarget: HTMLElement
+  declare readonly hasResultTarget: boolean
   declare readonly contextTarget: HTMLElement
+  declare readonly hasContextTarget: boolean
   declare readonly urlValue: string
 
   private keydown = (event: KeyboardEvent) => {
     if (event.key === "Escape" && this.isOpen()) {
       this.close()
     }
+  }
+
+  private drawerToggle(): HTMLInputElement | null {
+    return document.getElementById("ai-drawer-toggle") as HTMLInputElement | null
   }
 
   override connect() {
@@ -40,7 +49,11 @@ export default class extends Controller<HTMLElement> {
   }
 
   private isOpen() {
-    return this.drawerTarget.hasAttribute("open")
+    const toggle = this.drawerToggle()
+    if (toggle) {
+      return toggle.checked
+    }
+    return this.hasDrawerTarget && this.drawerTarget.classList.contains("is-open")
   }
 
   toggle() {
@@ -48,21 +61,28 @@ export default class extends Controller<HTMLElement> {
   }
 
   open() {
-    this.drawerTarget.hidden = false
+    const toggle = this.drawerToggle()
+    if (toggle) {
+      toggle.checked = true
+    }
+    if (this.hasDrawerTarget) {
+      this.drawerTarget.hidden = false
+      void this.drawerTarget.offsetWidth
+      this.drawerTarget.classList.add("is-open")
+    }
     if (this.hasToggleTarget) this.toggleTarget.setAttribute("aria-expanded", "true")
-    void this.drawerTarget.offsetWidth
-    this.drawerTarget.classList.add("is-open")
-    this.questionTarget.focus()
+    if (this.hasQuestionTarget) this.questionTarget.focus()
   }
 
   close() {
-    this.drawerTarget.classList.remove("is-open")
+    const toggle = this.drawerToggle()
+    if (toggle) {
+      toggle.checked = false
+    }
+    if (this.hasDrawerTarget) {
+      this.drawerTarget.classList.remove("is-open")
+    }
     if (this.hasToggleTarget) this.toggleTarget.setAttribute("aria-expanded", "false")
-    window.setTimeout(() => {
-      if (!this.drawerTarget.classList.contains("is-open")) {
-        this.drawerTarget.hidden = true
-      }
-    }, 220)
   }
 
   private selected(): string[] {
@@ -74,6 +94,7 @@ export default class extends Controller<HTMLElement> {
   }
 
   refreshContext = () => {
+    if (!this.hasContextTarget) return
     const ids = this.selected()
     this.contextTarget.textContent =
       ids.length > 0
@@ -101,6 +122,9 @@ export default class extends Controller<HTMLElement> {
   }
 
   private async run(action: string) {
+    if (!this.hasDrawerTarget || !this.hasStatusTarget || !this.hasResultTarget || !this.hasQuestionTarget) {
+      return
+    }
     const ids = this.selected()
     if (action === "tag" && ids.length === 0) {
       this.statusTarget.textContent = document.documentElement.lang.startsWith("zh")

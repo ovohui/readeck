@@ -5,7 +5,11 @@
 package sitecookies
 
 import (
+	"strconv"
+	"strings"
+
 	. "codeberg.org/readeck/readeck/components"
+	"codeberg.org/readeck/readeck/internal/profile"
 )
 
 templ (v Views) page() {
@@ -19,116 +23,272 @@ templ (v Views) page() {
 			cc = CookieCloudConfig{Server: "https://www.cookiecloud.com"}
 		}
 		title := L(ctx).Gettext("Site Cookies")
+		canWrite := HasPermission(ctx, "api:sitecookies", "write")
 	}}
-	@PageStd(title, WithSideMenu(v.sideMenu())) {
-		<div class="flex flex-col gap-6" data-controller="sitecookies">
+	@PageStd(title, WithSideMenu(profile.Views{}.Menu())) {
+		<div
+			data-controller="sitecookies"
+			data-sitecookies-confirm-delete-value={ L(ctx).Gettext("Delete these cookies?") }
+			data-sitecookies-saved-msg-value={ L(ctx).Gettext("Settings saved.") }
+			data-sitecookies-syncing-msg-value={ L(ctx).Gettext("Syncing...") }
+			data-sitecookies-sync-done-msg-value={ L(ctx).Gettext("Sync complete — reloading...") }
+			data-sitecookies-sync-fail-msg-value={ L(ctx).Gettext("Sync failed: ") }
+			data-sitecookies-add-title-value={ L(ctx).Gettext("Add a cookie") }
+			data-sitecookies-edit-title-value={ L(ctx).Gettext("Edit cookie") }
+		>
 			<h1 class="title text-h2">{ title }</h1>
-			<p class="max-w-3xl">
-				{ L(ctx).Gettext("Store login cookies for sites that require authentication, such as Xiaohongshu and Zhihu. Cookies are matched by domain and injected when a bookmark is fetched.") }
-			</p>
+			<div class="prose mb-6">
+				<p>
+					{ L(ctx).Gettext("Store login cookies for sites that require authentication, such as Xiaohongshu and Zhihu. Cookies are matched by domain and injected when a bookmark is fetched.") }
+				</p>
+			</div>
 
-			<section class="card">
-				<h2 class="title text-h3 mb-3">{ L(ctx).Gettext("Saved cookies") }</h2>
-				<div id="sitecookie-list" class="flex flex-col gap-3">
+			<div class="flex flex-wrap items-center justify-between gap-3 mb-3 max-w-std">
+				<h2 class="title text-h3 mb-0 inline-flex items-center gap-2">
+					<span>{ L(ctx).Gettext("Saved cookies") }</span>
+					<span class="text-sm font-normal text-gray-600" data-sitecookies-target="count">
+						({ strconv.Itoa(len(cookies)) })
+					</span>
+				</h2>
+				if len(cookies) > 0 {
+					<div class="flex flex-wrap items-center gap-2">
+						<input
+							type="search"
+							class="form-input text-sm py-1.5 px-2.5 w-48 max-sm:w-full"
+							placeholder={ L(ctx).Gettext("Filter by domain...") }
+							data-sitecookies-target="searchInput"
+							data-action="input->sitecookies#filter"
+						/>
+						<select
+							class="form-select text-sm py-1.5 pl-2.5 pr-8"
+							data-sitecookies-target="sourceFilter"
+							data-action="change->sitecookies#filter"
+							aria-label={ L(ctx).Gettext("Source") }
+						>
+							<option value="all">{ L(ctx).Gettext("All sources") }</option>
+							<option value="manual">{ L(ctx).Gettext("Manual") }</option>
+							<option value="cookiecloud">CookieCloud</option>
+						</select>
+					</div>
+				}
+			</div>
+			if len(cookies) == 0 {
+				@Message(WithMessageType("info"), WithMessageIcon("o-info")) {
+					{ L(ctx).Gettext("No cookies saved yet.") }
+				}
+			} else {
+				@List("mb-8 max-w-std max-h-[34rem] overflow-y-auto") {
 					for _, c := range cookies {
-						<div class="flex items-start gap-3 border-b pb-3" data-uid={ c.UID }>
-							<div class="grow">
-								<strong>{ c.Domain }</strong>
-								if c.Name != "" {
-									<span class="text-muted"> — { c.Name }</span>
-								}
-								if c.Source == "cookiecloud" {
-									<span class="badge">CookieCloud</span>
-								}
-								<div class="text-sm text-muted truncate" title={ c.Cookies }>{ c.Cookies }</div>
+						{{
+							referer := c.Headers["Referer"]
+							sourceVal := c.Source
+							if sourceVal == "" {
+								sourceVal = "manual"
+							}
+							showName := c.Name != "" && !(sourceVal == "cookiecloud" && strings.EqualFold(c.Name, "cookiecloud"))
+						}}
+						<div
+							class="flex gap-3 items-start justify-between p-4 hfw:bg-gray-100 max-sm:flex-col"
+							data-sitecookies-target="item"
+							data-domain={ strings.ToLower(c.Domain) }
+							data-name={ strings.ToLower(c.Name) }
+							data-source={ sourceVal }
+						>
+							<div class="grow min-w-0">
+								<div class="flex flex-wrap items-center gap-2">
+									@Icon("o-cookie", WithIconClass("svgicon text-primary"))
+									<strong class="font-semibold break-all">{ c.Domain }</strong>
+									if showName {
+										<span class="text-sm text-gray-600">· { c.Name }</span>
+									}
+									if sourceVal == "cookiecloud" {
+										<span class="text-xs bg-blue-100 text-blue-800 border border-blue-300 px-1.5 py-0.5 rounded-md leading-none">
+											CookieCloud
+										</span>
+									} else {
+										<span class="text-xs bg-gray-100 text-gray-700 border border-gray-300 px-1.5 py-0.5 rounded-md leading-none">
+											{ L(ctx).Gettext("Manual") }
+										</span>
+									}
+									if referer != "" {
+										<span class="text-xs bg-gray-100 text-gray-700 border border-gray-300 px-1.5 py-0.5 rounded-md leading-none" title={ referer }>
+											Referer
+										</span>
+									}
+								</div>
+								<div class="font-mono text-xs text-gray-600 truncate mt-1.5 max-w-full">
+									{ summarizeCookies(c.Cookies) }
+								</div>
+								<small class="block text-xs text-gray-500 mt-1">
+									{ L(ctx).Gettext("Updated on: %s", LocalDateTimeFull(ctx, c.Updated)) }
+								</small>
 							</div>
-							<button
-								type="button"
-								class="btn btn-danger"
-								data-action="sitecookies#remove"
-								data-sitecookies-uid-param={ c.UID }
-							>
-								@Icon("o-trash")
-							</button>
+							if canWrite {
+								<div class="flex items-center gap-2 shrink-0">
+									<button
+										type="button"
+										class="btn-outlined btn-primary text-sm py-1.5 px-2.5 inline-flex items-center gap-1"
+										data-action="sitecookies#edit"
+										data-sitecookies-uid-param={ c.UID }
+										data-sitecookies-domain-param={ c.Domain }
+										data-sitecookies-name-param={ c.Name }
+										data-sitecookies-cookies-param={ c.Cookies }
+										data-sitecookies-referer-param={ referer }
+										title={ L(ctx).Gettext("Edit cookie") }
+									>
+										@Icon("o-pencil")
+										<span>{ L(ctx).Gettext("Edit") }</span>
+									</button>
+									<button
+										type="button"
+										class="btn-outlined btn-danger text-sm py-1.5 px-2.5 inline-flex items-center gap-1"
+										data-action="sitecookies#remove"
+										data-sitecookies-uid-param={ c.UID }
+										title={ L(ctx).Gettext("Delete") }
+									>
+										@Icon("o-trash")
+									</button>
+								</div>
+							}
 						</div>
 					}
-					if len(cookies) == 0 {
-						<p class="text-muted">{ L(ctx).Gettext("No cookies saved yet.") }</p>
-					}
+				}
+			}
+
+			if canWrite {
+				<h2 class="title text-h3 mt-6 mb-3" data-sitecookies-target="formTitle">{ L(ctx).Gettext("Add a cookie") }</h2>
+				<div class="message error hidden my-3 max-w-std" role="alert" data-sitecookies-target="errorBox">
+					<div>@Icon("o-error")</div>
+					<div class="grow" data-sitecookies-target="error"></div>
 				</div>
-
-				<h3 class="title text-h4 mt-6 mb-3">{ L(ctx).Gettext("Add a cookie") }</h3>
-				<form id="sitecookie-form" data-action="sitecookies#add" class="flex flex-col gap-3 max-w-3xl">
-					<label class="flex flex-col gap-1">
-						<span>{ L(ctx).Gettext("Domain (e.g. xiaohongshu.com)") }</span>
-						<input class="input" type="text" name="domain" required placeholder="xiaohongshu.com"/>
-					</label>
-					<label class="flex flex-col gap-1">
-						<span>{ L(ctx).Gettext("Name (optional)") }</span>
-						<input class="input" type="text" name="name" placeholder="my-account"/>
-					</label>
-					<label class="flex flex-col gap-1">
-						<span>{ L(ctx).Gettext("Cookie value") }</span>
-						<textarea class="input" name="cookies" rows="4" required placeholder="web_session=...; a1=..."></textarea>
-					</label>
-					<div>
+				<form
+					id="sitecookie-form"
+					data-sitecookies-target="cookieForm"
+					data-action="sitecookies#add"
+					class="mb-8"
+				>
+					<input type="hidden" name="uid" value="" data-sitecookies-target="uidInput"/>
+					<div class="field field-h">
+						<label for="sc-domain">{ L(ctx).Gettext("Domain") }</label>
+						<div class="field--control">
+							<input
+								id="sc-domain"
+								class="form-input w-full"
+								type="text"
+								name="domain"
+								required
+								placeholder="xiaohongshu.com"
+								autocapitalize="off"
+								data-sitecookies-target="domainInput"
+							/>
+							<small class="field--help">{ L(ctx).Gettext("Matches the domain and all its subdomains (e.g. xiaohongshu.com, zhihu.com).") }</small>
+						</div>
+					</div>
+					<div class="field field-h">
+						<label for="sc-name">{ L(ctx).Gettext("Name (optional)") }</label>
+						<div class="field--control">
+							<input
+								id="sc-name"
+								class="form-input w-full"
+								type="text"
+								name="name"
+								placeholder={ L(ctx).Gettext("Account remark") }
+								data-sitecookies-target="nameInput"
+							/>
+						</div>
+					</div>
+					<div class="field field-h field--textarea">
+						<label for="sc-cookies">{ L(ctx).Gettext("Cookie value") }</label>
+						<div class="field--control">
+							<textarea
+								id="sc-cookies"
+								class="form-textarea w-full font-mono text-sm"
+								name="cookies"
+								rows="4"
+								required
+								placeholder="web_session=...; a1=..."
+								spellcheck="false"
+								data-sitecookies-target="cookiesInput"
+							></textarea>
+						</div>
+					</div>
+					<div class="field field-h">
+						<label for="sc-referer">{ L(ctx).Gettext("Custom Referer (optional)") }</label>
+						<div class="field--control">
+							<input
+								id="sc-referer"
+								class="form-input w-full"
+								type="url"
+								name="referer"
+								placeholder="https://www.xiaohongshu.com/"
+								data-sitecookies-target="refererInput"
+							/>
+						</div>
+					</div>
+					<p class="btn-block max-w-std">
 						<button class="btn btn-primary" type="submit">{ L(ctx).Gettext("Save cookie") }</button>
-					</div>
-					<p class="text-sm text-red-700" data-sitecookies-target="error"></p>
-				</form>
-			</section>
-
-			<section class="card">
-				<h2 class="title text-h3 mb-3">CookieCloud</h2>
-				<p class="max-w-3xl">
-					{ L(ctx).Gettext("Sync cookies from a CookieCloud server using end-to-end encryption.") }
-				</p>
-				<form id="cookiecloud-form" data-action="sitecookies#saveCookieCloud" class="flex flex-col gap-3 max-w-3xl">
-					<label class="flex flex-col gap-1">
-						<span>{ L(ctx).Gettext("Server URL") }</span>
-						<input class="input" type="url" name="server" value={ cc.Server }/>
-					</label>
-					<label class="flex flex-col gap-1">
-						<span>UUID</span>
-						<input class="input" type="text" name="uuid" value={ cc.UUID }/>
-					</label>
-					<label class="flex flex-col gap-1">
-						<span>{ L(ctx).Gettext("Password / encryption key") }</span>
-						<input class="input" type="password" name="password" placeholder="••••••••"/>
-					</label>
-					<label class="flex items-center gap-2">
-						<input type="checkbox" name="enabled" checked?={ cc.Enabled }/>
-						<span>{ L(ctx).Gettext("Enable CookieCloud sync") }</span>
-					</label>
-					<div class="flex gap-2">
-						<button class="btn btn-primary" type="submit">{ L(ctx).Gettext("Save settings") }</button>
-						<button class="btn" type="button" data-action="sitecookies#sync">
-							{ L(ctx).Gettext("Sync now") }
+						<button
+							class="btn hidden"
+							type="button"
+							data-sitecookies-target="cancelBtn"
+							data-action="sitecookies#cancelEdit"
+						>
+							{ L(ctx).Gettext("Cancel") }
 						</button>
-					</div>
-					<p class="text-sm" data-sitecookies-target="status"></p>
+					</p>
 				</form>
-			</section>
+
+				<hr class="my-8 border-gray-200 max-w-std"/>
+
+				<h2 class="title text-h3 mb-2">CookieCloud</h2>
+				<div class="prose mb-4">
+					<p>
+						{ L(ctx).Gettext("Sync cookies from a CookieCloud server using end-to-end encryption.") }
+					</p>
+				</div>
+				<div class="message info hidden my-3 max-w-std" role="status" data-sitecookies-target="statusBox">
+					<div>@Icon("o-info")</div>
+					<div class="grow" data-sitecookies-target="status"></div>
+				</div>
+				<form id="cookiecloud-form" data-action="sitecookies#saveCookieCloud" class="mb-6">
+					<div class="field field-h">
+						<label for="cc-server">{ L(ctx).Gettext("Server URL") }</label>
+						<div class="field--control">
+							<input id="cc-server" class="form-input w-full" type="url" name="server" value={ cc.Server }/>
+						</div>
+					</div>
+					<div class="field field-h">
+						<label for="cc-uuid">UUID</label>
+						<div class="field--control">
+							<input id="cc-uuid" class="form-input w-full font-mono text-sm" type="text" name="uuid" value={ cc.UUID } autocapitalize="off"/>
+						</div>
+					</div>
+					<div class="field field-h">
+						<label for="cc-password">{ L(ctx).Gettext("Password / encryption key") }</label>
+						<div class="field--control">
+							<input id="cc-password" class="form-input w-full" type="password" name="password" placeholder="••••••••" autocomplete="new-password"/>
+						</div>
+					</div>
+					<div class="field field-h field--checkbox">
+						<span class="field--spacer"></span>
+						<div class="control flex items-center gap-2">
+							<input id="cc-enabled" class="form-checkbox" type="checkbox" name="enabled" checked?={ cc.Enabled }/>
+							<label for="cc-enabled">{ L(ctx).Gettext("Enable CookieCloud sync") }</label>
+						</div>
+					</div>
+					<p class="btn-block max-w-std">
+						<button class="btn btn-primary" type="submit">{ L(ctx).Gettext("Save settings") }</button>
+						<button
+							class="btn-outlined btn-primary inline-flex items-center gap-1"
+							type="button"
+							data-action="sitecookies#sync"
+						>
+							@Icon("o-sync")
+							<span>{ L(ctx).Gettext("Sync now") }</span>
+						</button>
+					</p>
+				</form>
+			}
 		</div>
 	}
-}
-
-templ (v Views) sideMenu() {
-	@SideMenuTitle() {
-		{ L(ctx).Gettext("Settings") }
-	}
-	<menu>
-		<li>
-			<a href={ URL(ctx, "/profile") }>
-				@Icon("o-user")
-				{ L(ctx).Gettext("Profile") }
-			</a>
-		</li>
-		<li>
-			<a href={ URL(ctx, "/cookies") } data-current={ PathIs(ctx, "/cookies") }>
-				@Icon("o-key")
-				{ L(ctx).Gettext("Site Cookies") }
-			</a>
-		</li>
-	</menu>
 }

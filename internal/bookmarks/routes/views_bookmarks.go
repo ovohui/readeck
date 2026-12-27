@@ -5,11 +5,13 @@
 package routes
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
 	"net/url"
+	"os"
 	"slices"
 	"strconv"
 	"time"
@@ -345,13 +347,22 @@ func (h *viewsRouter) bookmarkContent(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		if err := b.RewriteArticle(b.StoredArticle(r.PostFormValue("content"))); err != nil {
+		cleanHTML, plainText := bookmarks.SanitizeArticleHTML(b.StoredArticle(r.PostFormValue("content")))
+		if err := b.RewriteArticle(cleanHTML); err != nil {
 			server.Log(r).Error("bookmark content", slog.Any("err", err))
 			server.AddFlash(w, r, "error", tr.Gettext("Unable to save the content"))
 		} else {
+			b.Text = utils.NormalizeSpaces(plainText)
+			b.WordCount = utils.CountWords(b.Text)
 			b.Updated = time.Now().UTC()
+			if b.Files == nil {
+				b.Files = bookmarks.BookmarkFiles{}
+			}
+			if _, ok := b.Files["article"]; !ok {
+				b.Files["article"] = &bookmarks.BookmarkFile{Name: "index.html"}
+			}
 			if err := b.Save(); err != nil {
-				server.Log(r).Error("bookmark content updated", slog.Any("err", err))
+				server.Log(r).Error("bookmark content metadata", slog.Any("err", err))
 			}
 			server.AddFlash(w, r, "success", tr.Gettext("Content updated"))
 		}
@@ -362,8 +373,11 @@ func (h *viewsRouter) bookmarkContent(w http.ResponseWriter, r *http.Request) {
 
 	content, err := b.ArticleBody()
 	if err != nil {
-		server.Err(w, r, err)
-		return
+		if !errors.Is(err, os.ErrNotExist) {
+			server.Err(w, r, err)
+			return
+		}
+		content = ""
 	}
 
 	ctx := components.WithBreadcrumb(r.Context(), [][2]string{

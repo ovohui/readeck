@@ -105,6 +105,7 @@ templ (v Views) userProfile(f *profileForm) {
 				<legend class="title text-h3">{ L(ctx).Gettext("AI cleanup") }</legend>
 				@F.CheckboxField(&f.Settings.AIEnabled,
 					F.Label(L(ctx).Gettext("Enable AI cleanup")),
+					F.Classes("field-h"),
 					F.Help(L(ctx).Gettext("Adds an “AI cleanup” button to bookmarks and the batch bar.")),
 				)
 				@F.SelectField[string](&f.Settings.AIProvider,
@@ -139,7 +140,7 @@ templ (v Views) userProfile(f *profileForm) {
 			</fieldset>
 			<p class="btn-block flex flex-wrap items-center gap-3" data-controller="ai-test">
 				<button class="btn btn-primary" type="submit">{ L(ctx).Gettext("Save") }</button>
-				<button class="btn btn-outlined" type="button" data-action="ai-test#test">
+				<button class="btn-outlined btn-primary" type="button" data-action="ai-test#test">
 					{ L(ctx).Gettext("Test connection") }
 				</button>
 				<span class="text-sm" data-ai-test-target="result"></span>

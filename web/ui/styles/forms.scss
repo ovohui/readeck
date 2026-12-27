@@ -6,6 +6,8 @@
   .form-input,
   .form-textarea,
   .form-select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
     appearance: none;
     @apply bg-gray-light text-gray-dark focus-visible:bg-gray-light;
     @apply border border-gray-400 rounded;

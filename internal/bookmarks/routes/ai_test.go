@@ -12,6 +12,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"codeberg.org/readeck/readeck/internal/ai"
+	"codeberg.org/readeck/readeck/internal/bookmarks"
+	"codeberg.org/readeck/readeck/internal/bookmarks/dataset"
 )
 
 func TestBuildAIOutlineKeepsImages(t *testing.T) {
@@ -36,4 +38,20 @@ func TestRenderAIBlocksKeepsOmittedPictures(t *testing.T) {
 	assert.Contains(t, body, "保留的正文")
 	assert.Equal(t, 2, strings.Count(body, "<img"))
 	assert.Contains(t, body, "/bm/x/b.jpg")
+}
+
+func TestArticleTagsFilterNoise(t *testing.T) {
+	item := &dataset.Bookmark{
+		Labels: []string{"自定义标签"},
+		Bookmark: &bookmarks.Bookmark{
+			Text: "正文 #美食探店# 参考 #239）颜色 #fff 和 #1a2b3c，还有 https://example.com/page#section 以及 #Go语言 #2025年度总结",
+		},
+	}
+	got := articleTags(item)
+	for _, want := range []string{"自定义标签", "美食探店", "Go语言", "2025年度总结"} {
+		assert.Contains(t, got, want)
+	}
+	for _, bad := range []string{"239", "239）", "fff", "1a2b3c", "section"} {
+		assert.NotContains(t, got, bad)
+	}
 }

@@ -24,9 +24,11 @@ import (
 
 	"codeberg.org/readeck/readeck/internal/ai"
 	"codeberg.org/readeck/readeck/internal/auth"
+	"codeberg.org/readeck/readeck/internal/bookmarks"
 	"codeberg.org/readeck/readeck/internal/bookmarks/dataset"
 	"codeberg.org/readeck/readeck/internal/server"
 	"codeberg.org/readeck/readeck/internal/server/urls"
+	"codeberg.org/readeck/readeck/pkg/utils"
 )
 
 func aiConfig(ctx context.Context) ai.Config {
@@ -140,7 +142,7 @@ func (h *viewsRouter) aiClean(w http.ResponseWriter, r *http.Request) {
 			imageURLs = append(imageURLs, urls.AbsoluteURL(r, img.URL).String())
 		}
 		if len(imageURLs) == 0 {
-			fail("这篇文章没有图片。")
+			fail(server.Locale(r.Context()).Gettext("This article has no images."))
 			return
 		}
 		system := "你是 OCR 助手。只提取图片中的文字，按图片顺序和版面层级输出纯文本；不要描述画面，不要编造。"
@@ -148,7 +150,7 @@ func (h *viewsRouter) aiClean(w http.ResponseWriter, r *http.Request) {
 		if instruction != "" {
 			prompt += "\n用户要求：" + instruction
 		}
-		answer, err := client.AskVision(r.Context(), "", system, prompt, imageURLs)
+		answer, err := client.AskVision(aiCtx, "", system, prompt, imageURLs)
 		if err != nil {
 			server.Log(r).Warn("ai ocr", slog.Any("err", err))
 			fail(server.Locale(r.Context()).Gettext("AI cleanup failed: %s", err.Error()))
@@ -163,7 +165,7 @@ func (h *viewsRouter) aiClean(w http.ResponseWriter, r *http.Request) {
 		return
 	case "chat":
 		if instruction == "" {
-			fail("请先输入想让 AI 做什么。")
+			fail(server.Locale(r.Context()).Gettext("Please enter an instruction for AI first."))
 			return
 		}
 		system := "你是阅读助手。只根据下面的文章内容回答用户，不要编造；用中文，简洁。"
@@ -239,11 +241,15 @@ func (h *viewsRouter) aiClean(w http.ResponseWriter, r *http.Request) {
 			fail(server.Locale(r.Context()).Gettext("AI returned an empty article."))
 			return
 		}
+		cleanHTML, plainText := bookmarks.SanitizeArticleHTML(body)
+		body = cleanHTML
 		if err := b.RewriteArticle(body); err != nil {
 			server.Log(r).Error("ai rewrite", slog.Any("err", err))
 			fail(server.Locale(r.Context()).Gettext("Could not save the cleaned article."))
 			return
 		}
+		b.Text = utils.NormalizeSpaces(plainText)
+		b.WordCount = utils.CountWords(b.Text)
 	}
 
 	if mode != "summary" {

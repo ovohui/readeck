@@ -18,6 +18,7 @@ import (
 	"codeberg.org/readeck/readeck/internal/auth"
 	"codeberg.org/readeck/readeck/internal/bookmarks"
 	"codeberg.org/readeck/readeck/internal/server"
+	"codeberg.org/readeck/readeck/internal/server/urls"
 )
 
 type aiListItem struct {
@@ -48,8 +49,9 @@ func writeAIList(w http.ResponseWriter, status int, res aiListResponse) {
 // aiList answers questions about the current selection or the current filtered
 // list, and can add labels to the selected bookmarks.
 func (h *viewsRouter) aiList(w http.ResponseWriter, r *http.Request) {
+	tr := server.Locale(r.Context())
 	if !aiEnabled(r.Context()) {
-		writeAIList(w, http.StatusBadRequest, aiListResponse{Error: "AI is not configured."})
+		writeAIList(w, http.StatusBadRequest, aiListResponse{Error: tr.Gettext("AI is not configured.")})
 		return
 	}
 
@@ -59,13 +61,13 @@ func (h *viewsRouter) aiList(w http.ResponseWriter, r *http.Request) {
 	}
 	question := strings.TrimSpace(r.FormValue("question"))
 	if action == "ask" && question == "" {
-		writeAIList(w, http.StatusBadRequest, aiListResponse{Error: "请先输入问题。"})
+		writeAIList(w, http.StatusBadRequest, aiListResponse{Error: tr.Gettext("Please enter a question.")})
 		return
 	}
 
 	items := aiListItems(r)
 	if len(items) == 0 {
-		writeAIList(w, http.StatusBadRequest, aiListResponse{Error: "当前列表没有可用的书签。"})
+		writeAIList(w, http.StatusBadRequest, aiListResponse{Error: tr.Gettext("No bookmarks available in the current list.")})
 		return
 	}
 	if len(items) > 25 {
@@ -135,7 +137,7 @@ ids 只能从列表里的 ID 选择；不确定时返回空数组。如果用户
 
 	if action == "tag" {
 		if len(parsed.Labels) == 0 {
-			writeAIList(w, http.StatusBadGateway, aiListResponse{Error: "AI 没有返回标签。"})
+			writeAIList(w, http.StatusBadGateway, aiListResponse{Error: tr.Gettext("AI did not return any labels.")})
 			return
 		}
 		if len(parsed.Labels) > 8 {
@@ -177,7 +179,7 @@ ids 只能从列表里的 ID 选择；不确定时返回空数组。如果用户
 		}
 	}
 	if parsed.Answer == "" {
-		parsed.Answer = "AI 没有返回内容。"
+		parsed.Answer = tr.Gettext("AI returned no content.")
 	}
 	filterURL := ""
 	autoFilter := false
@@ -193,7 +195,7 @@ ids 只能从列表里的 ID 选择；不确定时返回空数组。如果用户
 		if sameDomain {
 			q := strings.ToLower(question)
 			if strings.Contains(q, "筛选") || strings.Contains(q, "只看") || strings.Contains(q, "过滤") || strings.Contains(q, "展示") || strings.Contains(q, "列出") || strings.Contains(q, "来自") {
-				filterURL = "/bookmarks?bf=1&site=" + url.QueryEscape(domain)
+				filterURL = urls.AbsoluteURL(r, "/bookmarks").Path + "?bf=1&site=" + url.QueryEscape(domain)
 				autoFilter = true
 			}
 		}

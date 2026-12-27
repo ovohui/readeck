@@ -6,12 +6,16 @@ package bookmarks
 
 import (
 	"archive/zip"
+	"bytes"
 	"io"
 	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
 	"time"
+
+	"golang.org/x/net/html"
+	"golang.org/x/net/html/atom"
 )
 
 var (
@@ -83,6 +87,7 @@ func (c *BookmarkContainer) LoadArticle() error {
 	if err != nil {
 		return err
 	}
+	defer fp.Close() //nolint:errcheck
 
 	_, err = io.Copy(c.articleContent, fp)
 
@@ -267,4 +272,122 @@ func (b *Bookmark) writeArchive(zr *zip.ReadCloser, articleName, bodyHTML string
 	}
 
 	return tmpName, nil
+}
+
+var forbiddenEditTags = map[atom.Atom]bool{
+	atom.Script:   true,
+	atom.Style:    true,
+	atom.Iframe:   true,
+	atom.Object:   true,
+	atom.Embed:    true,
+	atom.Applet:   true,
+	atom.Base:     true,
+	atom.Meta:     true,
+	atom.Link:     true,
+	atom.Form:     true,
+	atom.Input:    true,
+	atom.Button:   true,
+	atom.Select:   true,
+	atom.Textarea: true,
+}
+
+var urlBearingAttrs = map[string]bool{
+	"href":       true,
+	"src":        true,
+	"poster":     true,
+	"action":     true,
+	"formaction": true,
+	"xlink:href": true,
+}
+
+func isUnsafeURI(raw string) bool {
+	v := strings.TrimSpace(raw)
+	var cleaned strings.Builder
+	for _, r := range v {
+		if r > 0x20 && r != 0x7f {
+			cleaned.WriteRune(r)
+		}
+	}
+	lower := strings.ToLower(cleaned.String())
+	return strings.HasPrefix(lower, "javascript:") ||
+		strings.HasPrefix(lower, "vbscript:") ||
+		strings.HasPrefix(lower, "data:text/html")
+}
+
+// SanitizeArticleHTML strips executable elements, event handler attributes and
+// dangerous URI schemes from user-edited article HTML while preserving archived
+// media (<video>, <audio>, <source>, <img>, <picture>, <figure>) and typography.
+// It also returns the extracted plain text so full-text search and word counts
+// stay synchronized with the edited archive.
+func SanitizeArticleHTML(bodyHTML string) (cleanHTML string, plainText string) {
+	ctxNode := &html.Node{Type: html.ElementNode, DataAtom: atom.Body, Data: "body"}
+	nodes, err := html.ParseFragment(strings.NewReader(bodyHTML), ctxNode)
+	if err != nil {
+		return bodyHTML, ""
+	}
+
+	root := &html.Node{Type: html.ElementNode, DataAtom: atom.Body, Data: "body"}
+	for _, n := range nodes {
+		root.AppendChild(n)
+	}
+
+	var textBuf strings.Builder
+	var cleanNode func(*html.Node)
+	cleanNode = func(parent *html.Node) {
+		var next *html.Node
+		for n := parent.FirstChild; n != nil; n = next {
+			next = n.NextSibling
+			switch n.Type {
+			case html.CommentNode:
+				parent.RemoveChild(n)
+			case html.TextNode:
+				textBuf.WriteString(n.Data)
+			case html.ElementNode:
+				if n.DataAtom == 0 {
+					n.DataAtom = atom.Lookup([]byte(strings.ToLower(n.Data)))
+				}
+				if forbiddenEditTags[n.DataAtom] {
+					parent.RemoveChild(n)
+					continue
+				}
+				kept := n.Attr[:0]
+				for _, a := range n.Attr {
+					key := strings.ToLower(strings.TrimSpace(a.Key))
+					if strings.HasPrefix(key, "on") && len(key) >= 3 {
+						continue
+					}
+					if key == "srcdoc" {
+						continue
+					}
+					if urlBearingAttrs[key] && isUnsafeURI(a.Val) {
+						continue
+					}
+					kept = append(kept, a)
+				}
+				n.Attr = kept
+
+				isBlock := n.DataAtom == atom.P || n.DataAtom == atom.Div ||
+					n.DataAtom == atom.Br || n.DataAtom == atom.Li ||
+					n.DataAtom == atom.Blockquote || n.DataAtom == atom.Pre ||
+					n.DataAtom == atom.H1 || n.DataAtom == atom.H2 ||
+					n.DataAtom == atom.H3 || n.DataAtom == atom.H4 ||
+					n.DataAtom == atom.H5 || n.DataAtom == atom.H6 ||
+					n.DataAtom == atom.Tr || n.DataAtom == atom.Figcaption
+				if isBlock {
+					textBuf.WriteByte(' ')
+				}
+				cleanNode(n)
+				if isBlock {
+					textBuf.WriteByte(' ')
+				}
+			}
+		}
+	}
+	cleanNode(root)
+
+	var out bytes.Buffer
+	for c := root.FirstChild; c != nil; c = c.NextSibling {
+		_ = html.Render(&out, c)
+	}
+	return strings.TrimSpace(out.String()), strings.TrimSpace(textBuf.String())
 }

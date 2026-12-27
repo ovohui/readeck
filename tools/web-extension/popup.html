@@ -5,50 +5,97 @@
     <title>保存到 Readeck</title>
     <style>
       :root {
-        color-scheme: light;
-        --bg: #ffffff;
-        --fg: #1c1d21;
-        --muted: #6b7280;
-        --border: #d8dbe0;
-        --accent: #0f7b8f;
+        color-scheme: light dark;
+        --bg: #fbfaf9;
+        --surface: #f2efec;
+        --input-bg: #ffffff;
+        --fg: #26211d;
+        --muted: #6f635a;
+        --border: #d7cfc8;
+        --accent: #0b8fae;
+        --accent-hover: #08728b;
+        --brand-badge: #064c5c;
+        --ok: #15803d;
+        --err: #b91c1c;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #161a1b;
+          --surface: #202628;
+          --input-bg: #111415;
+          --fg: #edf1f2;
+          --muted: #98a6ab;
+          --border: #333d41;
+          --accent: #22b3d4;
+          --accent-hover: #3dc3e2;
+          --brand-badge: #0a6377;
+          --ok: #4ade80;
+          --err: #f87171;
+        }
       }
       * {
         box-sizing: border-box;
       }
       body {
-        width: 340px;
+        width: 348px;
         margin: 0;
-        padding: 14px;
-        font: 13px/1.5 "Microsoft YaHei", -apple-system, "Segoe UI", sans-serif;
+        padding: 16px;
+        font: 13px/1.5 "Public Sans", "PingFang SC", "Microsoft YaHei", -apple-system, "Segoe UI", sans-serif;
         color: var(--fg);
         background: var(--bg);
       }
       h1 {
-        margin: 0 0 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 12px;
         font-size: 15px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      h1::before {
+        content: "";
+        width: 10px;
+        height: 18px;
+        border-radius: 3px;
+        background: linear-gradient(180deg, var(--accent) 0%, var(--brand-badge) 100%);
       }
       label {
         display: block;
-        margin: 8px 0 3px;
-        color: var(--muted);
+        margin: 10px 0 4px;
+        color: var(--fg);
         font-size: 12px;
+        font-weight: 600;
       }
       input[type="text"],
       input[type="password"] {
         width: 100%;
-        padding: 6px 8px;
+        padding: 7px 9px;
         border: 1px solid var(--border);
         border-radius: 4px;
+        background: var(--input-bg);
+        color: var(--fg);
         font: inherit;
+        transition: border-color 0.15s, box-shadow 0.15s;
+      }
+      input[type="text"]:focus,
+      input[type="password"]:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
       }
       .row {
         display: flex;
         align-items: center;
-        gap: 6px;
-        margin-top: 8px;
+        gap: 7px;
+        margin-top: 9px;
       }
       .row input[type="checkbox"] {
         margin: 0;
+        accent-color: var(--accent);
+      }
+      .row label {
+        font-weight: 400;
       }
       .hint {
         margin: 4px 0 0;
@@ -59,9 +106,14 @@
         font: inherit;
         border-radius: 4px;
         border: 1px solid var(--border);
-        background: #f5f6f7;
-        padding: 7px 10px;
+        background: var(--surface);
+        color: var(--fg);
+        padding: 7px 12px;
         cursor: pointer;
+        transition: background-color 0.15s, border-color 0.15s;
+      }
+      button:hover:not(:disabled) {
+        border-color: var(--accent);
       }
       button.primary {
         flex: 1;
@@ -70,6 +122,10 @@
         color: #fff;
         font-weight: 600;
       }
+      button.primary:hover:not(:disabled) {
+        background: var(--accent-hover);
+        border-color: var(--accent-hover);
+      }
       button:disabled {
         opacity: 0.55;
         cursor: default;
@@ -77,19 +133,26 @@
       #status {
         min-height: 18px;
         margin-top: 10px;
+        padding: 6px 8px;
+        border-radius: 4px;
         font-size: 12px;
         word-break: break-all;
       }
+      #status:empty {
+        display: none;
+      }
       #status.ok {
-        color: #0a7d33;
+        background: color-mix(in srgb, var(--ok) 12%, transparent);
+        color: var(--ok);
       }
       #status.err {
-        color: #b42318;
+        background: color-mix(in srgb, var(--err) 12%, transparent);
+        color: var(--err);
       }
       hr {
         border: 0;
         border-top: 1px solid var(--border);
-        margin: 12px 0;
+        margin: 14px 0;
       }
     </style>
   </head>

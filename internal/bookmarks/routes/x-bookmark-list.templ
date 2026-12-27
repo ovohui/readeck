@@ -115,10 +115,16 @@ templ (v Views) bookmarkList(title string, bl *dataset.BookmarkList, f *createFo
 			}
 			<div
 				class="bookmark-list-container bulk"
-				data-controller="bulk list-ai"
-				data-list-ai-url-value={ URL(ctx, "/bookmarks/ai/ask") }
+				if aiEnabled(ctx) {
+					data-controller="bulk list-ai"
+					data-list-ai-url-value={ URL(ctx, "/bookmarks/ai/ask") }
+				} else {
+					data-controller="bulk"
+				}
 			>
-				<input type="checkbox" id="ai-drawer-toggle" class="ai-drawer-toggle" aria-hidden="true" checked/>
+				if aiEnabled(ctx) {
+					<input type="checkbox" id="ai-drawer-toggle" class="ai-drawer-toggle" aria-hidden="true"/>
+				}
 				<details
 					id="filters"
 					class="bookmark-filters"

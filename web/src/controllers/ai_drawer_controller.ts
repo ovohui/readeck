@@ -11,15 +11,29 @@ import {Controller} from "@hotwired/stimulus"
  * selector; the drawer's own list-ai controller handles its actions.
  */
 export default class extends Controller<HTMLElement> {
-  private drawer(): HTMLDetailsElement | null {
-    return document.querySelector<HTMLDetailsElement>('[data-list-ai-target="drawer"]')
+  private toggleInput(): HTMLInputElement | null {
+    return document.getElementById("ai-drawer-toggle") as HTMLInputElement | null
+  }
+
+  private drawer(): HTMLElement | null {
+    return document.querySelector<HTMLElement>('[data-list-ai-target="drawer"]')
   }
 
   toggle() {
+    const toggle = this.toggleInput()
+    if (toggle) {
+      const open = !toggle.checked
+      toggle.checked = open
+      this.element.setAttribute("aria-expanded", open ? "true" : "false")
+      if (open) {
+        document.querySelector<HTMLTextAreaElement>('[data-list-ai-target="question"]')?.focus()
+      }
+      return
+    }
     const drawer = this.drawer()
     if (!drawer) return
-    const open = !drawer.hasAttribute("open")
-    drawer.toggleAttribute("open", open)
+    const open = !drawer.classList.contains("is-open")
+    drawer.classList.toggle("is-open", open)
     this.element.setAttribute("aria-expanded", open ? "true" : "false")
     if (open) {
       document.querySelector<HTMLTextAreaElement>('[data-list-ai-target="question"]')?.focus()

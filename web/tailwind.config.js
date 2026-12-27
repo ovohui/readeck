@@ -28,6 +28,7 @@ const varPalette = (name) => {
 var config = {
   content: [
     "src/**/*.js",
+    "src/**/*.ts",
     "../**/*.templ",
   ],
   darkMode: "class",

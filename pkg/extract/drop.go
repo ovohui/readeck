@@ -492,6 +492,11 @@ func (d *Drop) AddAuthors(values ...string) {
 	d.Authors = res
 }
 
+// maxHTMLBodyBytes caps a single HTML document body at 64 MiB so a malformed or
+// adversarial stream cannot exhaust container memory, while still comfortably
+// accepting large single-file DOM uploads with inline data-URI images.
+const maxHTMLBodyBytes = 64 << 20
+
 // loadBody loads the document body and try to convert
 // it to UTF-8 when encoding is different.
 func (d *Drop) loadBody(rsp *http.Response) error {
@@ -501,7 +506,7 @@ func (d *Drop) loadBody(rsp *http.Response) error {
 	}
 
 	var body []byte
-	if body, err = io.ReadAll(r); err != nil {
+	if body, err = io.ReadAll(io.LimitReader(r, maxHTMLBodyBytes)); err != nil {
 		return err
 	}
 

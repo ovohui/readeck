@@ -86,7 +86,7 @@ class GoScanner:
         self._next()
 
     def _nextline(self):
-        self.line = self.fp.readline().decode("utf-8")
+        self.line = self.fp.readline().decode("utf-8").replace("\r\n", "\n")
         self.lineno += 1
 
         self.tokens, _ = self.scanner.scan(self.line)
@@ -227,29 +227,36 @@ KEYWORDS = {
 }
 
 
+SKIP_DIRS = {".git", "node_modules", "dist", ".workbuddy"}
+
+
 def extract(_):
     template = Catalog(**CATALOG_OPTIONS)
 
-    for f in ROOT.rglob("*"):
-        method = None
-        for suffix, m in METHODS.items():
-            if f.name.endswith(suffix):
-                method = m
-                break
+    for root, dirs, files in os.walk(ROOT):
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+        root_path = Path(root)
+        for fname in files:
+            f = root_path / fname
+            method = None
+            for suffix, m in METHODS.items():
+                if fname.endswith(suffix):
+                    method = m
+                    break
 
-        if method is None:
-            continue
+            if method is None:
+                continue
 
-        for lineno, message, comments, context in extract_from_file(
-            method, f, keywords=KEYWORDS
-        ):
-            template.add(
-                message,
-                None,
-                [(str(f.relative_to(ROOT)), lineno)],
-                auto_comments=comments,
-                context=context,
-            )
+            for lineno, message, comments, context in extract_from_file(
+                method, f, keywords=KEYWORDS
+            ):
+                template.add(
+                    message,
+                    None,
+                    [(f.relative_to(ROOT).as_posix(), lineno)],
+                    auto_comments=comments,
+                    context=context,
+                )
 
     translations = HERE / "translations"
     dest = translations / "messages.pot"

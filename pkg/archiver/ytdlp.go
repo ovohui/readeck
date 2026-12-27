@@ -479,7 +479,9 @@ func (arc *Archiver) downloadWithYtdlp(ctx context.Context, pageURL string) (*Re
 	// publishes HEVC the download comes back unplayable in every browser that
 	// lacks a system codec pack. Rewrite such a file to H.264/AAC once, here,
 	// so the archive always holds something a reader can actually play.
-	if playable, err := arc.ensurePlayable(ctx, file); err != nil {
+	// Use dlCtx (bounded by ytdlp.Timeout) rather than the parent HTTP ctx,
+	// which may already have expired during a large download.
+	if playable, err := arc.ensurePlayable(dlCtx, file); err != nil {
 		return nil, err
 	} else {
 		file = playable
@@ -496,14 +498,26 @@ func (arc *Archiver) downloadWithYtdlp(ctx context.Context, pageURL string) (*Re
 		return nil, err
 	}
 
+	ext := strings.ToLower(filepath.Ext(file))
+	contentType := "video/mp4"
+	switch ext {
+	case ".webm":
+		contentType = "video/webm"
+	case ".mp4", ".m4v":
+		ext = ".mp4"
+		contentType = "video/mp4"
+	default:
+		ext = ".mp4"
+	}
+
 	res := &Resource{
 		url:         key,
-		Name:        arc.collector.Name(pageURL) + ".mp4",
-		ContentType: "video/mp4",
+		Name:        arc.collector.Name(pageURL) + ext,
+		ContentType: contentType,
 		Size:        st.Size(),
 	}
 
-	return arc.saveResource(ctx, f, res)
+	return arc.saveResource(dlCtx, f, res)
 }
 
 // playableVideoCodecs lists the codecs a browser plays inside an MP4 without
@@ -609,14 +623,27 @@ func (arc *Archiver) ensurePlayable(ctx context.Context, file string) (string, e
 	args := []string{
 		"-hide_banner", "-loglevel", "error",
 		"-y", "-i", file,
-		"-c:v", "libx264",
-		"-preset", "veryfast",
-		"-crf", "23",
-		"-pix_fmt", "yuv420p",
-		"-movflags", "+faststart",
 	}
+	if playableVideoCodecs[video] && video == "h264" {
+		// Video track is already H.264; copy it losslessly and only transcode audio.
+		args = append(args, "-c:v", "copy")
+	} else {
+		// Ensure even dimensions so libx264 + yuv420p never fails on odd-pixel crops.
+		args = append(args,
+			"-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2",
+			"-c:v", "libx264",
+			"-preset", "veryfast",
+			"-crf", "23",
+			"-pix_fmt", "yuv420p",
+		)
+	}
+	args = append(args, "-movflags", "+faststart")
 	if audio != "" {
-		args = append(args, "-c:a", "aac", "-b:a", "128k")
+		if playableAudioCodecs[audio] && audio == "aac" {
+			args = append(args, "-c:a", "copy")
+		} else {
+			args = append(args, "-c:a", "aac", "-b:a", "128k")
+		}
 	} else {
 		args = append(args, "-an")
 	}

@@ -53,23 +53,23 @@ templ (c SidebarComponent) aiPanel(b *dataset.Bookmark) {
 			{ L(ctx).Gettext("Summarize the article, or let AI remove ads, navigation and extra links.") }
 		</p>
 		<textarea
-			class="form-input mt-2"
+			class="form-textarea w-full mt-2"
 			rows="2"
 			data-bookmark-ai-target="instruction"
 			placeholder={ L(ctx).Gettext("Ask AI, or type an edit instruction") }
 		></textarea>
-		<label class="flex items-center gap-2 mt-2 text-sm">
-			<input type="checkbox" data-bookmark-ai-target="deep"/>
+		<label class="flex items-center gap-2 mt-2 text-sm cursor-pointer">
+			<input type="checkbox" class="form-checkbox" data-bookmark-ai-target="deep"/>
 			{ L(ctx).Gettext("Deep thinking") }
 		</label>
 		<div class="flex flex-wrap gap-2 mt-2">
-			<button type="button" class="btn btn-outlined py-1" data-action="bookmark-ai#summary">
+			<button type="button" class="btn-outlined btn-primary py-1" data-action="bookmark-ai#summary">
 				{ L(ctx).Gettext("Summarize") }
 			</button>
-			<button type="button" class="btn btn-outlined py-1" data-action="bookmark-ai#clean">
+			<button type="button" class="btn-outlined btn-primary py-1" data-action="bookmark-ai#clean">
 				{ L(ctx).Gettext("Clean article") }
 			</button>
-			<button type="button" class="btn btn-outlined py-1" data-action="bookmark-ai#tag">
+			<button type="button" class="btn-outlined btn-primary py-1" data-action="bookmark-ai#tag">
 				{ L(ctx).Gettext("Labels") }
 			</button>
 			<button type="button" class="btn btn-primary py-1" data-action="bookmark-ai#chat">
@@ -80,9 +80,9 @@ templ (c SidebarComponent) aiPanel(b *dataset.Bookmark) {
 		<div class="mt-2 text-sm whitespace-pre-wrap" data-bookmark-ai-target="result"></div>
 		<form class="bookmark-cover-form" action={ URL(ctx, "/bookmarks", b.ID, "cover") } method="post" data-turbo="false">
 			<p class="text-sm font-semibold mt-4">{ L(ctx).Gettext("Cover image") }</p>
-			<input class="form-input mt-1" type="url" name="cover_url" placeholder={ L(ctx).Gettext("Paste an image URL") } data-bookmark-ai-target="cover"/>
+			<input class="form-input w-full mt-1" type="url" name="cover_url" placeholder={ L(ctx).Gettext("Paste an image URL") } data-bookmark-ai-target="cover"/>
 			<div class="flex flex-wrap gap-2 mt-2">
-				<button type="button" class="btn btn-outlined py-1" data-action="bookmark-ai#firstCover">
+				<button type="button" class="btn-outlined btn-primary py-1" data-action="bookmark-ai#firstCover">
 					{ L(ctx).Gettext("Use first image") }
 				</button>
 				<button type="submit" class="btn btn-primary py-1">{ L(ctx).Gettext("Set as cover") }</button>
@@ -221,33 +221,27 @@ templ (c SidebarComponent) actions(b *dataset.Bookmark) {
 						>
 							@Icon(Tern(func() bool { return b.IsArchived }, "o-archive-on", "o-archive-off"))
 						</button>
-						<a
-							class="btn-outlined btn-primary"
-							href={ URL(ctx, "/api/bookmarks", b.ID, "article.md") }
-							download
-							title={ L(ctx).Gettext("Download Markdown for Obsidian") }
-						>
-							@Icon("o-file")
-							<span class="text-xs font-bold">MD</span>
-						</a>
 						<button
 							type="button"
-							class="btn-outlined btn-primary"
+							class="btn-outlined btn-primary inline-flex items-center gap-0.5"
 							data-controller="markdowncopy"
 							data-markdowncopy-url-value={ URL(ctx, "/api/bookmarks", b.ID, "article.md") }
 							data-action="markdowncopy#copy"
 							title={ L(ctx).Gettext("Copy Markdown to clipboard") }
 						>
 							@Icon("o-copy")
-							<span class="text-xs font-bold" data-markdowncopy-label>MD</span>
+							<span class="text-[11px] font-bold leading-none" data-markdowncopy-label>MD</span>
 						</button>
-						<a
-							class="btn-outlined btn-primary"
-							href={ URL(ctx, "/bookmarks", b.ID, "content") }
-							title={ L(ctx).Gettext("Edit content") }
-						>
-							@Icon("o-pencil")
-						</a>
+						if b.HasArticle && HasPermission(ctx, "bookmarks", "write") {
+							<a
+								class="btn-outlined btn-primary"
+								href={ URL(ctx, "/bookmarks", b.ID, "content") }
+								data-turbo="false"
+								title={ L(ctx).Gettext("Edit content") }
+							>
+								@Icon("o-pencil")
+							</a>
+						}
 						<button
 							type="button"
 							popovertarget="export-menu"
@@ -258,6 +252,19 @@ templ (c SidebarComponent) actions(b *dataset.Bookmark) {
 							<span class="sr-only">{ L(ctx).Gettext("Export and Share") }</span>
 						</button>
 						<ul popover id="export-menu" role="menu" data-controller="menu">
+							<li>
+								<button
+									type="button"
+									class="link w-full text-left"
+									data-controller="markdowncopy"
+									data-markdowncopy-url-value={ URL(ctx, "/api/bookmarks", b.ID, "article.md") }
+									data-action="markdowncopy#copy"
+								>
+									@Icon("o-copy")
+									{ " " }
+									<span data-markdowncopy-label>{ L(ctx).Gettext("Copy Markdown to clipboard") }</span>
+								</button>
+							</li>
 							<li>
 								<a
 									class="link"

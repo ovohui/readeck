@@ -150,3 +150,43 @@ func ToLowerTextOnly(text string) string {
 		return r
 	}, text)
 }
+
+var cjkTables = []*unicode.RangeTable{
+	unicode.Han,
+	unicode.Hiragana,
+	unicode.Katakana,
+	unicode.Hangul,
+}
+
+// CountWords counts words across mixed Latin and CJK (Chinese/Japanese/Korean)
+// text. Contiguous non-CJK alphanumeric runs count as 1 word each, while each
+// CJK ideograph/kana/hangul character counts as 1 word unit so Chinese articles
+// without spaces report accurate word counts and reading times.
+func CountWords(text string) int {
+	count := 0
+	inLatinWord := false
+
+	for _, r := range text {
+		switch {
+		case unicode.IsOneOf(cjkTables, r):
+			if inLatinWord {
+				count++
+				inLatinWord = false
+			}
+			count++
+		case unicode.IsLetter(r) || unicode.IsNumber(r):
+			inLatinWord = true
+		case r == '\'' || r == '’' || r == '-':
+			// Keep contractions and hyphenated tokens together when already in a word.
+		default:
+			if inLatinWord {
+				count++
+				inLatinWord = false
+			}
+		}
+	}
+	if inLatinWord {
+		count++
+	}
+	return count
+}

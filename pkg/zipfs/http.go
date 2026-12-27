@@ -7,13 +7,11 @@ package zipfs
 import (
 	"archive/zip"
 	"bytes"
-	"errors"
 	"io"
 	"net/http"
 	"os"
 	"strconv"
 	"strings"
-	"syscall"
 	"time"
 
 	"github.com/gabriel-vasile/mimetype"
@@ -69,6 +67,40 @@ func (f HTTPZipFile) serveEntry(w http.ResponseWriter, r *http.Request, zf *zip.
 
 	w.Header().Set("Last-Modified", zf.Modified.UTC().Format(http.TimeFormat))
 
+	// A stored entry (video, image, audio, PDF) can be read straight out of
+	// the archive with a single file handle, avoiding opening and decompressing
+	// the zip entry twice while providing full HTTP Range / 206 support.
+	if zf.Method == zip.Store {
+		fh, err := os.Open(string(f))
+		if err != nil {
+			f.error(w, err, options...)
+			return
+		}
+		defer fh.Close() //nolint:errcheck
+
+		offset, err := zf.DataOffset()
+		if err != nil {
+			f.error(w, err, options...)
+			return
+		}
+
+		sr := io.NewSectionReader(fh, offset, int64(zf.UncompressedSize64))
+		mtype, err := mimetype.DetectReader(sr)
+		if err != nil {
+			f.error(w, err, options...)
+			return
+		}
+		if _, err := sr.Seek(0, io.SeekStart); err != nil {
+			f.error(w, err, options...)
+			return
+		}
+
+		w.Header().Set("Content-Type", mtype.String())
+		applyOptions(options, w, http.StatusOK)
+		http.ServeContent(w, r, zf.Name, zf.Modified.UTC(), sr)
+		return
+	}
+
 	fp, err := zf.Open()
 	if err != nil {
 		f.error(w, err, options...)
@@ -86,37 +118,11 @@ func (f HTTPZipFile) serveEntry(w http.ResponseWriter, r *http.Request, zf *zip.
 
 	w.Header().Set("Content-Type", mtype.String())
 
-	// A stored entry (video, image, audio, PDF) can be read straight out of
-	// the archive, so hand it to http.ServeContent. That adds byte-range
-	// support, which a video player needs to seek and which Safari requires
-	// before it will play at all: without it every request returned the whole
-	// file with a 200, and a 18 MB clip had to be downloaded in full before
-	// the first frame could be shown.
-	if zf.Method == zip.Store {
-		fh, err := os.Open(string(f))
-		if err != nil {
-			f.error(w, err, options...)
-			return
-		}
-		defer fh.Close() //nolint:errcheck
-
-		offset, err := zf.DataOffset()
-		if err != nil {
-			f.error(w, err, options...)
-			return
-		}
-
-		applyOptions(options, w, http.StatusOK)
-		http.ServeContent(
-			w, r, zf.Name, zf.Modified.UTC(),
-			io.NewSectionReader(fh, offset, int64(zf.UncompressedSize64)),
-		)
-		return
-	}
-
 	ae := r.Header.Get("Accept-Encoding")
 
 	if r.Method == "HEAD" {
+		applyOptions(options, w, http.StatusOK)
+		w.WriteHeader(http.StatusOK)
 		return
 	}
 
@@ -133,19 +139,16 @@ func (f HTTPZipFile) serveEntry(w http.ResponseWriter, r *http.Request, zf *zip.
 
 		applyOptions(options, w, http.StatusOK)
 		w.WriteHeader(http.StatusOK)
-		if _, err := io.Copy(w, cfp); err != nil {
-			panic(err)
-		}
+		// Client disconnects (EPIPE, ECONNRESET, HTTP/2 stream cancel) during
+		// response streaming are normal network conditions and must not panic.
+		_, _ = io.Copy(w, cfp)
 		return
 	}
 
 	w.Header().Set("Content-Length", strconv.FormatUint(zf.UncompressedSize64, 10))
 	applyOptions(options, w, http.StatusOK)
 	w.WriteHeader(http.StatusOK)
-	_, err = io.Copy(w, io.MultiReader(buf, fp))
-	if err != nil && !errors.Is(err, syscall.EPIPE) {
-		panic(err)
-	}
+	_, _ = io.Copy(w, io.MultiReader(buf, fp))
 }
 
 func (f HTTPZipFile) error(w http.ResponseWriter, err error, options ...serveOption) {

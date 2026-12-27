@@ -52,7 +52,7 @@ templ (v Views) bookmarkCover(item *dataset.Bookmark, f *coverForm) {
 			)
 			<p class="btn-block mt-6">
 				<button class="btn btn-primary" type="submit">{ L(ctx).Gettext("Save cover") }</button>
-				<a class="btn" href={ URL(ctx, "/bookmarks", item.ID) }>{ L(ctx).Gettext("Cancel") }</a>
+				<a class="btn-outlined btn-primary" href={ URL(ctx, "/bookmarks", item.ID) }>{ L(ctx).Gettext("Cancel") }</a>
 			</p>
 		</form>
 	}

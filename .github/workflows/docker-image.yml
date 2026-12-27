@@ -29,6 +29,12 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Compute build stamp
+        id: stamp
+        run: |
+          echo "version=custom-${GITHUB_SHA:0:7}-${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+          echo "date=$(git log -1 --format=%cI)" >> "$GITHUB_OUTPUT"
+
       - name: Build and push
         uses: docker/build-push-action@v6
         with:
@@ -36,6 +42,9 @@ jobs:
           file: tools/Containerfile
           platforms: linux/amd64,linux/arm64
           push: true
+          build-args: |
+            BUILD_VERSION=${{ steps.stamp.outputs.version }}
+            BUILD_DATE=${{ steps.stamp.outputs.date }}
           tags: |
             ghcr.io/${{ github.repository }}:custom
             ghcr.io/${{ github.repository }}:latest
