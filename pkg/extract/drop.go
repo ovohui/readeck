@@ -492,10 +492,10 @@ func (d *Drop) AddAuthors(values ...string) {
 	d.Authors = res
 }
 
-// maxHTMLBodyBytes caps a single HTML document body at 64 MiB so a malformed or
+// maxHTMLBodyBytes caps a single HTML document body at 96 MiB so a malformed or
 // adversarial stream cannot exhaust container memory, while still comfortably
 // accepting large single-file DOM uploads with inline data-URI images.
-const maxHTMLBodyBytes = 64 << 20
+const maxHTMLBodyBytes = 96 << 20
 
 // loadBody loads the document body and try to convert
 // it to UTF-8 when encoding is different.

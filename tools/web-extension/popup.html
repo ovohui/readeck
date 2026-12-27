@@ -167,14 +167,20 @@
 
     <div class="row">
       <input id="inline" type="checkbox" checked />
-      <label for="inline" style="margin: 0">图片内嵌为 data URL（最稳）</label>
+      <label for="inline" style="margin: 0">图片内嵌为 data URL（智能限额防超大）</label>
     </div>
-    <p class="hint">关闭后只保存图片地址，由服务器自行下载，体积更小。</p>
+    <p class="hint">单图超 5MB 或总计超 15MB 的大图/动图自动改由服务端下载，遇 413 自动重试。</p>
 
     <div class="row">
       <input id="scroll" type="checkbox" checked />
-      <label for="scroll" style="margin: 0">先滚动到底触发懒加载</label>
+      <label for="scroll" style="margin: 0">先滚动并自动展开折叠内容</label>
     </div>
+
+    <div class="row">
+      <input id="keepFull" type="checkbox" />
+      <label for="keepFull" style="margin: 0">强制保留完整正文（跳过服务端精简裁剪）</label>
+    </div>
+    <p class="hint">YouTube、贴吧、Discuz 回复可见帖已自动适配；其它论坛若被截断可勾选此项。</p>
 
     <hr />
 

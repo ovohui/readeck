@@ -129,6 +129,14 @@ var assetHosts = map[string]string{
 	"qpic.cn":                        "qq.com",
 	"byteimg.com":                    "douyin.com",
 	"douyinpic.com":                  "douyin.com",
+	"tiebapic.baidu.com":             "tieba.baidu.com",
+	"imgsa.baidu.com":                "tieba.baidu.com",
+	"imgsrc.baidu.com":               "tieba.baidu.com",
+	"gss0.baidu.com":                 "tieba.baidu.com",
+	"gsp0.baidu.com":                 "tieba.baidu.com",
+	"img.baidu.com":                  "tieba.baidu.com",
+	"tb1.bdstatic.com":               "tieba.baidu.com",
+	"tb2.bdstatic.com":               "tieba.baidu.com",
 }
 
 // save writes the current store to disk atomically via a temporary file rename

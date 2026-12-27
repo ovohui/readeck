@@ -75,9 +75,11 @@ var (
 	// static/image/common/none.gif.
 	lazyImageSrcAttrs = map[string]bool{
 		"data-src": true, "data-original": true, "data-lazy-src": true,
-		"data-actualsrc": true, "data-url": true, "data-echo": true,
+		"data-actualsrc": true, "data-actual-src": true, "data-lazy": true,
+		"data-url": true, "data-echo": true, "data-tb-lazyload": true,
 		"data-img": true, "data-image": true, "data-srcset": false,
 		"file": true, "zoomfile": true, "data-file": true,
+		"bpic": true, "origin_src": true,
 	}
 )
 

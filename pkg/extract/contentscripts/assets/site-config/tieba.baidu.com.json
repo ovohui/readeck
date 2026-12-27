@@ -1,0 +1,44 @@
+{
+  "title_selectors": [
+    "//h1[contains(@class,'core_title_txt')]",
+    "//h3[contains(@class,'core_title_txt')]",
+    "//title"
+  ],
+  "body_selectors": [
+    "//div[contains(@class,'d_post_content') and contains(@class,'j_d_post_content')]",
+    "//div[contains(@class,'p_content')]"
+  ],
+  "date_selectors": null,
+  "author_selectors": [
+    "//a[contains(@class,'p_author_name')]"
+  ],
+  "strip_selectors": [
+    "//div[contains(@class,'share_btn_wrapper')]",
+    "//div[contains(@class,'core_reply')]",
+    "//div[contains(@class,'user-hide-post-down')]",
+    "//div[contains(@class,'post_bubble_top')]",
+    "//div[contains(@class,'post_bubble_bottom')]",
+    "//div[contains(@class,'j_user_sign')]",
+    "//div[contains(@class,'save_face_bg')]"
+  ],
+  "strip_id_or_class": null,
+  "strip_image_src": null,
+  "native_ad_selectors": null,
+  "tidy": false,
+  "prune": false,
+  "autodetect_on_failure": true,
+  "single_page_link_selectors": null,
+  "next_page_link_selectors": null,
+  "replace_strings": null,
+  "http_headers": {
+    "accept-language": "zh-CN,zh;q=0.9,en;q=0.8",
+    "referer": "https://tieba.baidu.com/",
+    "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+  },
+  "tests": [
+    {
+      "url": "https://tieba.baidu.com/p/1234567890",
+      "contains": []
+    }
+  ]
+}

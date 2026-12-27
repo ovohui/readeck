@@ -86,6 +86,11 @@ func Readability(options ...func(*readability.Parser)) extract.Processor {
 		// to be kept: without this the reader shows a player and nothing
 		// else, and the note text is lost.
 		keepContent := dom.QuerySelector(m.Dom, `meta[name="readeck:keep-content"]`) != nil
+		noReadability := dom.QuerySelector(m.Dom, `meta[name="readeck:no-readability"]`) != nil
+		if noReadability {
+			readabilityEnabled = false
+			readabilityForced = true
+		}
 		if m.Extractor.Drop().IsMedia() && !readabilityForced && !keepContent {
 			m.ResetContent()
 			return next
@@ -102,6 +107,7 @@ func Readability(options ...func(*readability.Parser)) extract.Processor {
 
 		if readabilityEnabled {
 			prepareTitles(m.Dom)
+			protectUnlockedForumBlocks(m.Dom)
 			parser := readability.NewParser()
 			parser.Logger = slog.New(&readabilitySlogHandler{m.Log().WithGroup("go-readability").Handler()})
 
@@ -294,8 +300,43 @@ func encloseArticle(top *html.Node) {
 	}
 }
 
+// protectUnlockedForumBlocks renames class/id attributes on unlocked forum
+// hidden-reply containers (such as Discuz .showhide) before go-readability
+// runs, so its unlikelyCandidates heuristic does not discard unlocked content.
+func protectUnlockedForumBlocks(top *html.Node) {
+	for _, n := range dom.QuerySelectorAll(top, ".showhide, [class*='showhide'], [class*='reply-visible'], [class*='unlock']") {
+		text := strings.TrimSpace(dom.TextContent(n))
+		hasImg := dom.QuerySelector(n, "img, video, a[href]") != nil
+		if len([]rune(text)) < 4 && !hasImg {
+			continue
+		}
+		if strings.Contains(text, "本帖隐藏的内容需要回复才可以浏览") && !hasImg {
+			continue
+		}
+		dom.RemoveAttribute(n, "class")
+		dom.RemoveAttribute(n, "id")
+	}
+}
+
 func removeEmbeds(top *html.Node) {
-	dom.RemoveNodes(dom.GetAllNodesWithTag(top, "object", "embed", "iframe", "video", "audio"), nil)
+	dom.RemoveNodes(dom.GetAllNodesWithTag(top, "object", "embed", "iframe", "audio"), nil)
+	// Keep <video> elements that carry a direct http(s) stream URL so the
+	// archiver can download and store them; strip empty/blob-only players.
+	for _, v := range dom.GetAllNodesWithTag(top, "video") {
+		src := strings.TrimSpace(dom.GetAttribute(v, "src"))
+		if src == "" {
+			if s := dom.QuerySelector(v, "source[src]"); s != nil {
+				src = strings.TrimSpace(dom.GetAttribute(s, "src"))
+			}
+		}
+		if strings.HasPrefix(src, "http://") || strings.HasPrefix(src, "https://") {
+			dom.SetAttribute(v, "src", src)
+			dom.SetAttribute(v, "controls", "")
+			dom.SetAttribute(v, "preload", "metadata")
+			continue
+		}
+		dom.RemoveNodes([]*html.Node{v}, nil)
+	}
 }
 
 // fixShadowDOMHosts unwraps all <template shadowrootmode="open"> elements, allowing their contents

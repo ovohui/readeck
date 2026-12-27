@@ -418,6 +418,9 @@ func saveBookmark(b *bookmarks.Bookmark, saved *bool, resourceCount *int) extrac
 			m.Log().Error("", slog.Any("err", err))
 			return next
 		}
+		if err := b.EnsureVideoCover(ex.Context); err != nil {
+			m.Log().Debug("video cover extraction skipped", slog.Any("err", err))
+		}
 		*saved = true
 		return next
 	}

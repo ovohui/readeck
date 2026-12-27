@@ -27,16 +27,20 @@ function setStatus(text, kind) {
 }
 
 async function loadSettings() {
-  const {server = "", token = "", inline = true, scroll = true} = await chrome.storage.local.get([
+  const {server = "", token = "", inline = true, scroll = true, keepFull = false} = await chrome.storage.local.get([
     "server",
     "token",
     "inline",
     "scroll",
+    "keepFull",
   ])
   $("server").value = server
   $("token").value = token
   $("inline").checked = inline
   $("scroll").checked = scroll
+  if ($("keepFull")) {
+    $("keepFull").checked = keepFull
+  }
 }
 
 async function saveSettings() {
@@ -44,7 +48,8 @@ async function saveSettings() {
   const token = $("token").value.trim()
   const inline = $("inline").checked
   const scroll = $("scroll").checked
-  await chrome.storage.local.set({server, token, inline, scroll})
+  const keepFull = $("keepFull") ? $("keepFull").checked : false
+  await chrome.storage.local.set({server, token, inline, scroll, keepFull})
   setStatus("设置已保存", "ok")
 }
 
@@ -114,8 +119,13 @@ async function xhsProbe() {
 async function capturePage(opts) {
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
   const isXhs = /(^|\.)xiaohongshu\.com$/i.test(location.hostname)
+  const isYouTube = /(^|\.)youtube\.com$/i.test(location.hostname) || /^youtu\.be$/i.test(location.hostname)
+  const isTieba = /(^|\.)tieba\.baidu\.com$/i.test(location.hostname)
   // Set by a site specific rebuild when the page title is not the work title.
   let titleOverride = ""
+  let skipReadability = !!opts.keepFull
+  let keepMediaContent = !!opts.keepFull
+  const inlineStats = {inlined: 0, skipped: 0}
 
   /**
    * Browsers fold the inbox counter into document.title on sites that have one,
@@ -224,10 +234,29 @@ async function capturePage(opts) {
     ])
   }
 
+  // 0b. Expand safe "read more / show all" folded sections before scrolling.
+  if (opts.scroll && !isXhs && !isYouTube) {
+    const expandRe = /^(展开全文|阅读全文|展开阅读全文|查看全部|展开剩余|显示全部|点击展开|Read more|Show more)$/i
+    const denyRe = /登录|注册|下载|购买|回复|评论|App|关注|打开/i
+    document.querySelectorAll("button, span[role='button'], div[role='button']").forEach((btn) => {
+      const txt = (btn.textContent || "").trim()
+      if (!txt || txt.length > 16 || denyRe.test(txt)) {
+        return
+      }
+      if (expandRe.test(txt) && !btn.closest("a[href]")) {
+        try {
+          btn.click()
+        } catch (e) {
+          // ignore
+        }
+      }
+    })
+    await sleep(300)
+  }
+
   // 1. Scroll through the page so lazy loaded images get their real src.
-  //    Not needed on Xiaohongshu: the note comes from the state payload and
-  //    scrolling there only loads more unrelated notes into the feed.
-  if (opts.scroll && !isXhs) {
+  //    Not needed on Xiaohongshu or YouTube: their content is rebuilt cleanly.
+  if (opts.scroll && !isXhs && !isYouTube) {
     // A 25-picture forum post is taller than 30k. Stopping there left the
     // GIFs at the bottom unloaded, so the saved page had 25 photos and no
     // animation. Walk the whole document (with a sane cap) instead.
@@ -301,7 +330,8 @@ async function capturePage(opts) {
 
   const lazyImageAttrs = [
     "data-src", "data-original", "data-lazy-src", "data-lazy",
-    "data-actualsrc", "data-real-src", "data-echo", "data-file",
+    "data-actualsrc", "data-actual-src", "data-real-src", "data-echo",
+    "data-tb-lazyload", "bpic", "origin_src", "data-file",
     "file", "zoomfile",
   ]
 
@@ -328,8 +358,12 @@ async function capturePage(opts) {
     return src ? absolute(src) : ""
   }
 
+  const MAX_INLINE_SINGLE = 5 * 1024 * 1024
+  const MAX_INLINE_TOTAL = 15 * 1024 * 1024
+
   const inlineImages = async (root) => {
     const nodes = Array.from(root.querySelectorAll("img"))
+    let totalBytes = 0
 
     let index = 0
     const worker = async () => {
@@ -341,12 +375,27 @@ async function capturePage(opts) {
         }
         if (/^data:/i.test(src)) {
           el.setAttribute("src", src)
+        } else if (totalBytes >= MAX_INLINE_TOTAL) {
+          // Budget exhausted (many GIFs/photos): keep remote URL for server-side download.
+          el.setAttribute("src", src)
+          inlineStats.skipped++
         } else {
           try {
-            el.setAttribute("src", await toDataURL(src))
+            const dataURL = await toDataURL(src)
+            const approxBytes = dataURL.length
+            if (approxBytes > MAX_INLINE_SINGLE || totalBytes + approxBytes > MAX_INLINE_TOTAL) {
+              el.setAttribute("src", src)
+              inlineStats.skipped++
+            } else {
+              totalBytes += approxBytes
+              el.setAttribute("data-readeck-orig-src", src)
+              el.setAttribute("src", dataURL)
+              inlineStats.inlined++
+            }
           } catch (e) {
             // Leave the remote URL in place; the server will try to fetch it.
             el.setAttribute("src", src)
+            inlineStats.skipped++
           }
         }
         for (const attr of lazyImageAttrs) {
@@ -655,6 +704,146 @@ async function capturePage(opts) {
   }
 
   // ---------------------------------------------------------------------
+  // YouTube
+  // ---------------------------------------------------------------------
+  if (isYouTube) {
+    let vid = ""
+    try {
+      const u = new URL(location.href)
+      if (/^youtu\.be$/i.test(u.hostname)) {
+        vid = u.pathname.replace(/^\/+/, "").split("/")[0] || ""
+      } else {
+        vid =
+          u.searchParams.get("v") ||
+          (u.pathname.match(/^\/(?:shorts|embed|live|v)\/([a-zA-Z0-9_-]{6,})/) || [])[1] ||
+          ""
+      }
+    } catch (e) {
+      vid = ""
+    }
+    if (vid) {
+      const watchURL = "https://www.youtube.com/watch?v=" + vid
+      const coverURL = "https://i.ytimg.com/vi/" + vid + "/hqdefault.jpg"
+      const h1 =
+        document.querySelector("h1.ytd-watch-metadata yt-formatted-string") ||
+        document.querySelector("ytd-watch-metadata h1") ||
+        document.querySelector("h1")
+      const ytTitle =
+        (h1 && h1.textContent ? h1.textContent.trim() : "") ||
+        cleanTitle(document.title.replace(/\s*-\s*YouTube\s*$/i, ""))
+      const channelEl =
+        document.querySelector("ytd-channel-name a") ||
+        document.querySelector("#owner #channel-name a")
+      const channel = channelEl ? (channelEl.textContent || "").trim() : ""
+      const descEl =
+        document.querySelector("ytd-text-inline-expander #expanded") ||
+        document.querySelector("ytd-text-inline-expander") ||
+        document.querySelector("#description-inline-expander")
+      const descText = descEl ? (descEl.innerText || descEl.textContent || "").trim() : ""
+
+      const root = document.createElement("article")
+      root.className = "yt-video"
+      const fig = document.createElement("figure")
+      const img = document.createElement("img")
+      img.setAttribute("src", coverURL)
+      img.setAttribute("poster", coverURL)
+      img.setAttribute("alt", ytTitle)
+      img.setAttribute("width", "1280")
+      img.setAttribute("height", "720")
+      img.setAttribute("data-iframe-params", "src=" + encodeURIComponent(watchURL) + "&w=1280&h=720")
+      fig.appendChild(img)
+      root.appendChild(fig)
+
+      if (channel) {
+        const p = document.createElement("p")
+        p.className = "yt-meta"
+        p.textContent = channel
+        root.appendChild(p)
+      }
+      if (descText) {
+        descText.split(/\n+/).forEach((line) => {
+          const t = line.trim()
+          if (!t) return
+          const p = document.createElement("p")
+          p.textContent = t
+          root.appendChild(p)
+        })
+      }
+
+      return {
+        html:
+          '<!DOCTYPE html>\n<html><head><meta charset="utf-8">' +
+          '<meta name="readeck:keep-content" content="1">' +
+          '<meta name="readeck:no-readability" content="1">' +
+          '<meta property="og:type" content="video.other">' +
+          '<meta property="og:image" content="' + escapeHTML(coverURL) + '">' +
+          "<title>" + escapeHTML(ytTitle) + "</title></head><body>" +
+          root.outerHTML +
+          "</body></html>",
+        url: watchURL,
+        title: ytTitle || cleanTitle(document.title),
+        stats: inlineStats,
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------------
+  // Baidu Tieba (贴吧)
+  // ---------------------------------------------------------------------
+  if (isTieba) {
+    const postNodes = Array.from(document.querySelectorAll(".l_post, .j_l_post"))
+    if (postNodes.length > 0) {
+      const titleEl = document.querySelector(".core_title_txt, h1, h3")
+      const tbTitle = (titleEl && titleEl.textContent ? titleEl.textContent.trim() : "") || cleanTitle(document.title)
+      const root = document.createElement("article")
+      root.className = "tieba-thread"
+      let kept = 0
+
+      for (const post of postNodes) {
+        const contentEl = post.querySelector(".d_post_content.j_d_post_content, .d_post_content")
+        if (!contentEl) continue
+        const authorEl = post.querySelector(".p_author_name")
+        const author = authorEl ? (authorEl.textContent || "").trim() : ""
+
+        const sec = document.createElement("section")
+        if (author) {
+          const h3 = document.createElement("h3")
+          h3.textContent = author
+          sec.appendChild(h3)
+        }
+        const contentClone = contentEl.cloneNode(true)
+        contentClone.querySelectorAll("script, style, .share_btn_wrapper, .post_bubble_top, .post_bubble_bottom").forEach((n) => n.remove())
+        contentClone.querySelectorAll("img").forEach((img) => {
+          const real = resolveImageURL(img)
+          if (real) {
+            img.setAttribute("src", real)
+          }
+        })
+        sec.appendChild(contentClone)
+        root.appendChild(sec)
+        kept++
+      }
+
+      if (kept > 0) {
+        if (opts.inline) {
+          await inlineImages(root)
+        }
+        return {
+          html:
+            '<!DOCTYPE html>\n<html><head><meta charset="utf-8">' +
+            '<meta name="readeck:no-readability" content="1">' +
+            "<title>" + escapeHTML(tbTitle) + "</title></head><body>" +
+            root.outerHTML +
+            "</body></html>",
+          url: location.href,
+          title: tbTitle,
+          stats: inlineStats,
+        }
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------------
   // Generic page
   // ---------------------------------------------------------------------
   // 3. Build a clean copy of the document.
@@ -663,8 +852,41 @@ async function capturePage(opts) {
   clone.querySelectorAll("[loading='lazy']").forEach((el) => el.removeAttribute("loading"))
   clone.querySelectorAll("[srcset]").forEach((el) => el.removeAttribute("srcset"))
 
+  // 3b. Discuz / forum unlocked reply-to-view posts: keep the full thread post
+  //     and unlocked .showhide blocks intact so go-readability never cuts them off.
+  const discuzPosts = Array.from(clone.querySelectorAll("td.t_f, div.t_f, [id^='postmessage_']"))
+  if (discuzPosts.length > 0 && clone.querySelector("#postlist, .plhin, .showhide")) {
+    const hasUnlocked = clone.querySelector(".showhide") !== null
+    if (hasUnlocked || opts.keepFull) {
+      const forumArticle = document.createElement("article")
+      forumArticle.className = "forum-thread"
+      const maxPosts = Math.min(discuzPosts.length, 20)
+      for (let i = 0; i < maxPosts; i++) {
+        const postClone = discuzPosts[i].cloneNode(true)
+        postClone.querySelectorAll(".jammer, font.jammer, span[style*='display:none'], .aimg_tip, .attach_nopermission").forEach((n) => n.remove())
+        postClone.querySelectorAll(".showhide, [class*='showhide']").forEach((n) => {
+          n.removeAttribute("class")
+          n.removeAttribute("id")
+        })
+        const sec = document.createElement("section")
+        sec.appendChild(postClone)
+        forumArticle.appendChild(sec)
+      }
+      const bodyEl = clone.querySelector("body")
+      if (bodyEl) {
+        bodyEl.innerHTML = ""
+        bodyEl.appendChild(forumArticle)
+      }
+      skipReadability = true
+    }
+  }
+
   // 4. Resolve lazy attributes to their real source.
-  const lazyAttrs = ["data-src", "data-original", "data-lazy-src", "data-actualsrc", "data-url", "file", "zoomfile"]
+  const lazyAttrs = [
+    "data-src", "data-original", "data-lazy-src", "data-lazy",
+    "data-actualsrc", "data-actual-src", "data-tb-lazyload",
+    "bpic", "origin_src", "data-url", "file", "zoomfile",
+  ]
   clone.querySelectorAll("img, source, video").forEach((el) => {
     if (!el.getAttribute("src") || /^data:image\/(gif|svg)/i.test(el.getAttribute("src") || "")) {
       for (const attr of lazyAttrs) {
@@ -901,6 +1123,17 @@ async function capturePage(opts) {
     await inlineImages(clone)
   }
 
+  // If the user explicitly asked for full-page capture on a generic page,
+  // strip obvious navigation/chrome while keeping the entire body content.
+  if (opts.keepFull && !skipReadability) {
+    clone.querySelectorAll("nav, header, footer, aside, [role='navigation'], [role='banner'], [role='complementary']").forEach((el) => {
+      if (!el.closest("article, main")) {
+        el.remove()
+      }
+    })
+    skipReadability = true
+  }
+
   // The DOM is Unicode and the payload is UTF-8, but the cloned page may still
   // carry <meta charset="gbk">. Replace it, otherwise the server decodes UTF-8
   // bytes as GBK and Chinese text becomes mojibake (52pojie).
@@ -910,6 +1143,18 @@ async function capturePage(opts) {
     const charset = document.createElement("meta")
     charset.setAttribute("charset", "utf-8")
     head.insertBefore(charset, head.firstChild)
+    if (keepMediaContent) {
+      const m = document.createElement("meta")
+      m.setAttribute("name", "readeck:keep-content")
+      m.setAttribute("content", "1")
+      head.appendChild(m)
+    }
+    if (skipReadability) {
+      const m = document.createElement("meta")
+      m.setAttribute("name", "readeck:no-readability")
+      m.setAttribute("content", "1")
+      head.appendChild(m)
+    }
   }
 
   const comment = document.createComment(" Saved by Readeck 剪藏助手 — source: " + location.href + " ")
@@ -919,6 +1164,7 @@ async function capturePage(opts) {
     html: "<!DOCTYPE html>\n" + clone.outerHTML,
     url: location.href,
     title: cleanTitle(titleOverride || document.title),
+    stats: inlineStats,
   }
 }
 
@@ -935,11 +1181,13 @@ async function savePage() {
   setStatus("正在抓取页面…")
 
   try {
+    const keepFull = $("keepFull") ? $("keepFull").checked : false
     await chrome.storage.local.set({
       server,
       token,
       inline: $("inline").checked,
       scroll: $("scroll").checked,
+      keepFull,
     })
 
     const [tab] = await chrome.tabs.query({active: true, currentWindow: true})
@@ -967,24 +1215,55 @@ async function savePage() {
     const [res] = await chrome.scripting.executeScript({
       target: {tabId: tab.id},
       func: capturePage,
-      args: [{inline: $("inline").checked, scroll: $("scroll").checked, xhs}],
+      args: [{inline: $("inline").checked, scroll: $("scroll").checked, keepFull, xhs}],
     })
     const page = res && res.result
     if (!page || !page.html) {
       throw new Error("页面抓取失败")
     }
 
-    setStatus("正在提交（" + Math.round(page.html.length / 1024) + " KB）…")
+    const uploadHTML = async (htmlText) => {
+      const form = new FormData()
+      form.append("url", page.url)
+      if (page.title) {
+        form.append("title", page.title)
+      }
+      form.append("html", new Blob([htmlText], {type: "text/html; charset=utf-8"}), "index.html")
+      return fetch(server + "/api/bookmarks", {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          Authorization: "Bearer " + token,
+        },
+        body: form,
+      })
+    }
 
-    const rsp = await fetch(server + "/api/bookmarks", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-        Authorization: "Bearer " + token,
-      },
-      body: JSON.stringify({url: page.url, title: page.title, html: page.html}),
-    })
+    const stripInlinedImages = (htmlText) => {
+      const doc = new DOMParser().parseFromString(htmlText, "text/html")
+      doc.querySelectorAll("img[data-readeck-orig-src]").forEach((img) => {
+        const orig = img.getAttribute("data-readeck-orig-src")
+        if (orig) {
+          img.setAttribute("src", orig)
+        }
+        img.removeAttribute("data-readeck-orig-src")
+      })
+      return "<!DOCTYPE html>\n" + doc.documentElement.outerHTML
+    }
+
+    const kb = Math.round(page.html.length / 1024)
+    const note =
+      page.stats && page.stats.skipped > 0
+        ? "（" + page.stats.skipped + " 张大图/动图改由服务端下载）"
+        : ""
+    setStatus("正在提交（" + kb + " KB）" + note + "…")
+
+    let rsp = await uploadHTML(page.html)
+    if (rsp.status === 413) {
+      setStatus("页面体积超限（413），正切换为图片直链自动重试…")
+      const slimHTML = stripInlinedImages(page.html)
+      rsp = await uploadHTML(slimHTML)
+    }
 
     if (rsp.status === 401 || rsp.status === 403) {
       throw new Error("令牌无效或没有写权限（HTTP " + rsp.status + "）")
@@ -995,7 +1274,7 @@ async function savePage() {
     }
 
     const data = await rsp.json().catch(() => ({}))
-    setStatus("已提交" + (data.id ? "（" + data.id + "）" : "") + "，几秒后可刷新查看", "ok")
+    setStatus("已提交" + (data.id ? "（" + data.id + "）" : "") + note + "，几秒后可刷新查看", "ok")
   } catch (err) {
     setStatus(String(err && err.message ? err.message : err), "err")
   } finally {

@@ -132,6 +132,19 @@ func ConvertCollectedImage(ctx context.Context, c archiver.Collector, res *archi
 		return nil, archiver.ErrRemoveSrc
 	}
 
+	// Direct copy of animated/modern formats regardless of width so large GIF,
+	// WebP, and AVIF animations are never decoded into memory or dropped on error.
+	switch res.ContentType {
+	case "image/gif", "image/webp", "image/avif":
+		l.Debug("copy animated/modern image directly", slog.Group(
+			"resource",
+			slog.String("type", res.ContentType),
+			slog.Int("w", res.Width),
+			slog.Int("h", res.Height),
+		))
+		return r, nil
+	}
+
 	// Direct copy of small enough images and in a compatible format.
 	if _, ok := directCopyFormats[res.ContentType]; ok && res.Width <= extract.ImageSizeWide {
 		l.Debug("copy image", slog.Group(
@@ -241,7 +254,7 @@ func ArchiveDocument(ctx context.Context, zw *zip.Writer, ex *extract.Extractor)
 		ZipCollector: *archiver.NewZipCollector(
 			zw,
 			ex.Client(),
-			archiver.WithTimeout(50*time.Second),
+			archiver.WithTimeout(120*time.Second),
 		),
 		logger: ex.Log(),
 	}

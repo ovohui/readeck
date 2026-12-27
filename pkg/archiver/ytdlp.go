@@ -664,3 +664,38 @@ func (arc *Archiver) ensurePlayable(ctx context.Context, file string) (string, e
 		slog.String("from", video), slog.String("file", out))
 	return out, nil
 }
+
+// ExtractVideoCover extracts a single JPEG frame from a video file using ffmpeg.
+// It tries seeking to 1s first to skip black intro frames, and falls back to 0s
+// for very short clips.
+func ExtractVideoCover(ctx context.Context, videoPath string) ([]byte, error) {
+	ffmpeg, err := exec.LookPath("ffmpeg")
+	if err != nil {
+		return nil, err
+	}
+
+	dir, err := os.MkdirTemp("", "readeck-vcover-")
+	if err != nil {
+		return nil, err
+	}
+	defer os.RemoveAll(dir) //nolint:errcheck
+
+	outPath := filepath.Join(dir, "cover.jpg")
+	for _, seek := range []string{"1", "0"} {
+		runCtx, cancel := context.WithTimeout(ctx, 20*time.Second)
+		cmd := exec.CommandContext(runCtx, ffmpeg, //nolint:gosec // ffmpeg resolved via LookPath
+			"-hide_banner", "-loglevel", "error",
+			"-y", "-ss", seek, "-i", videoPath,
+			"-frames:v", "1", "-q:v", "3",
+			"-f", "image2", outPath,
+		)
+		err := cmd.Run()
+		cancel()
+		if err == nil {
+			if data, readErr := os.ReadFile(outPath); readErr == nil && len(data) > 0 {
+				return data, nil
+			}
+		}
+	}
+	return nil, errors.New("ffmpeg could not extract a video frame")
+}

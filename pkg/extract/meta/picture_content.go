@@ -138,7 +138,9 @@ func weakCover(p *extract.Picture) bool {
 }
 
 // firstBodyImage returns the first image URL of a rendered article that looks
-// like a real picture rather than an interface element.
+// like a real picture rather than an interface element. When no <img> is
+// suitable (e.g. a video-only post), it falls back to <video poster="..."> or
+// an embedded video placeholder's poster attribute.
 func firstBodyImage(body []byte) string {
 	doc, err := html.Parse(bytes.NewReader(body))
 	if err != nil {
@@ -148,6 +150,18 @@ func firstBodyImage(body []byte) string {
 	for _, img := range dom.GetElementsByTagName(doc, "img") {
 		if href := coverImageHref(img); href != "" {
 			return href
+		}
+	}
+
+	for _, video := range dom.GetElementsByTagName(doc, "video") {
+		if poster := strings.TrimSpace(dom.GetAttribute(video, "poster")); poster != "" && !strings.HasPrefix(poster, "blob:") {
+			return poster
+		}
+	}
+
+	for _, img := range dom.GetElementsByTagName(doc, "img") {
+		if poster := strings.TrimSpace(dom.GetAttribute(img, "poster")); poster != "" && !strings.HasPrefix(poster, "blob:") {
+			return poster
 		}
 	}
 
@@ -163,7 +177,7 @@ func coverImageHref(img *html.Node) string {
 	href := src
 	if href == "" || inline || strings.HasPrefix(href, "blob:") {
 		href = ""
-		for _, attr := range []string{"data-src", "data-original", "data-actualsrc", "file"} {
+		for _, attr := range []string{"data-src", "data-original", "data-actualsrc", "data-actual-src", "data-tb-lazyload", "bpic", "origin_src", "file", "zoomfile"} {
 			v := strings.TrimSpace(dom.GetAttribute(img, attr))
 			if v != "" && !isInlinePicture(v) {
 				href = v
