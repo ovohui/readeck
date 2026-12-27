@@ -52,6 +52,46 @@ func (m *FolderManager) List(userID int) ([]*Folder, error) {
 	return res, err
 }
 
+// BlockedIDs returns all folder IDs belonging to userID that are currently
+// locked (directly or via any locked ancestor) and not unlocked by unlockedIDs.
+func (m *FolderManager) BlockedIDs(userID int, unlockedIDs []int) []int {
+	folders, err := m.List(userID)
+	if err != nil || len(folders) == 0 {
+		return nil
+	}
+	byID := make(map[int]*Folder, len(folders))
+	for _, f := range folders {
+		byID[f.ID] = f
+	}
+	unlocked := make(map[int]bool, len(unlockedIDs))
+	for _, id := range unlockedIDs {
+		unlocked[id] = true
+	}
+
+	var blocked []int
+	for _, f := range folders {
+		hasLocked := false
+		isUnlocked := false
+		for cur := f; cur != nil; {
+			if unlocked[cur.ID] {
+				isUnlocked = true
+				break
+			}
+			if cur.IsLocked {
+				hasLocked = true
+			}
+			if cur.ParentID == nil {
+				break
+			}
+			cur = byID[*cur.ParentID]
+		}
+		if hasLocked && !isUnlocked {
+			blocked = append(blocked, f.ID)
+		}
+	}
+	return blocked
+}
+
 // GetOne returns one folder owned by the user.
 func (m *FolderManager) GetOne(userID, id int) (*Folder, error) {
 	f := new(Folder)

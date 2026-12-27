@@ -5,8 +5,8 @@
     "//title"
   ],
   "body_selectors": [
-    "//div[contains(@class,'d_post_content') and contains(@class,'j_d_post_content')]",
-    "//div[contains(@class,'p_content')]"
+    "(//div[contains(@class,'d_post_content') and contains(@class,'j_d_post_content')])[1]",
+    "(//div[contains(@class,'p_content')])[1]"
   ],
   "date_selectors": null,
   "author_selectors": [

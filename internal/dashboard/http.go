@@ -48,6 +48,7 @@ func newDashboardViews() *dashboardViews {
 type dashboardItems struct {
 	Total             int64
 	LastUpdate        types.DateTime
+	BlockedKey        string
 	NewBookmarks      *dataset.BookmarkIterator
 	FavoriteBookmarks *dataset.BookmarkIterator
 	ArchivedBookmarks *dataset.BookmarkIterator
@@ -62,18 +63,42 @@ func (di *dashboardItems) GetLastModified() []time.Time {
 
 func (di *dashboardItems) UpdateEtag(h hash.Hash) {
 	io.WriteString(h, strconv.FormatInt(time.Time(di.LastUpdate).UnixNano(), 10))
+	if di.BlockedKey != "" {
+		io.WriteString(h, "|"+di.BlockedKey)
+	}
 }
 
 func (v *dashboardViews) main(w http.ResponseWriter, r *http.Request) {
+	user := auth.GetUser(r.Context())
+	var unlocked []int
+	if sess := server.GetSession(r); sess != nil {
+		unlocked = sess.Payload.UnlockedFolders
+	}
+	blocked := bookmarks.Folders.BlockedIDs(user.ID, unlocked)
+
 	ds := bookmarks.Bookmarks.Query().
 		Where(
-			goqu.C("user_id").Eq(auth.GetUser(r.Context()).ID),
+			goqu.C("user_id").Eq(user.ID),
 		).
 		Order(goqu.C("created").Desc()).
 		Limit(5)
 
+	if len(blocked) > 0 {
+		ds = ds.Where(goqu.Or(
+			goqu.C("folder_id").Table("b").IsNull(),
+			goqu.C("folder_id").Table("b").NotIn(blocked),
+		))
+	}
+
 	var err error
 	items := &dashboardItems{}
+	if len(blocked) > 0 {
+		parts := make([]string, len(blocked))
+		for i, id := range blocked {
+			parts[i] = strconv.Itoa(id)
+		}
+		items.BlockedKey = strconv.Itoa(len(blocked)) + ":" + parts[0]
+	}
 
 	// get last modified
 	du := db.Q().Select(goqu.MAX("time")).From(

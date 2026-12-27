@@ -32,7 +32,9 @@ jobs:
       - name: Compute build stamp
         id: stamp
         run: |
-          echo "version=custom-${GITHUB_SHA:0:7}-${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+          VER="$(tr -d '[:space:]' < VERSION 2>/dev/null || echo 'V1.1.1')"
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+          echo "tag=$(echo "${VER}" | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
           echo "date=$(git log -1 --format=%cI)" >> "$GITHUB_OUTPUT"
 
       - name: Build and push
@@ -46,6 +48,7 @@ jobs:
             BUILD_VERSION=${{ steps.stamp.outputs.version }}
             BUILD_DATE=${{ steps.stamp.outputs.date }}
           tags: |
+            ghcr.io/${{ github.repository }}:${{ steps.stamp.outputs.tag }}
             ghcr.io/${{ github.repository }}:custom
             ghcr.io/${{ github.repository }}:latest
           cache-from: type=gha

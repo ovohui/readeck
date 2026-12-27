@@ -214,43 +214,18 @@ func unlockedFolderSet(r *http.Request) map[int]bool {
 	return res
 }
 
-// blockedFolderIDs returns locked folders that are not covered by an unlocked
-// ancestor in this session.
+// blockedFolderIDs returns locked folders (including descendants of locked
+// folders) that are not covered by an unlocked ancestor in this session.
 func blockedFolderIDs(r *http.Request) []int {
 	u := auth.GetUser(r.Context())
 	if u == nil {
 		return nil
 	}
-	folders, err := bookmarks.Folders.List(u.ID)
-	if err != nil {
-		return nil
+	var unlocked []int
+	if sess := server.GetSession(r); sess != nil {
+		unlocked = sess.Payload.UnlockedFolders
 	}
-	byID := map[int]*bookmarks.Folder{}
-	for _, f := range folders {
-		byID[f.ID] = f
-	}
-	unlocked := unlockedFolderSet(r)
-	blocked := []int{}
-	for _, f := range folders {
-		if !f.IsLocked {
-			continue
-		}
-		allowed := false
-		for cur := f; cur != nil; {
-			if unlocked[cur.ID] {
-				allowed = true
-				break
-			}
-			if cur.ParentID == nil {
-				break
-			}
-			cur = byID[*cur.ParentID]
-		}
-		if !allowed {
-			blocked = append(blocked, f.ID)
-		}
-	}
-	return blocked
+	return bookmarks.Folders.BlockedIDs(u.ID, unlocked)
 }
 
 // isFolderBlocked reports whether one folder is locked and not unlocked.

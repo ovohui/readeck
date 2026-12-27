@@ -1,9 +1,9 @@
 {
   "title_selectors": null,
   "body_selectors": [
-    "//td[contains(concat(' ',normalize-space(@class),' '),' t_f ')]",
-    "//div[contains(concat(' ',normalize-space(@class),' '),' t_f ')]",
-    "//div[starts-with(@id,'postmessage_')]"
+    "(//td[contains(concat(' ',normalize-space(@class),' '),' t_f ')])[1]",
+    "(//div[contains(concat(' ',normalize-space(@class),' '),' t_f ')])[1]",
+    "(//div[starts-with(@id,'postmessage_')])[1]"
   ],
   "date_selectors": null,
   "author_selectors": null,

@@ -175,12 +175,16 @@ def main() -> None:
 
     out_dir = HERE / "out"
     out_dir.mkdir(exist_ok=True)
+    ver_file = REPO / "VERSION"
+    ver = ver_file.read_text(encoding="utf-8").strip() if ver_file.exists() else "V1.1.1"
+    final_ver = out_dir / f"Readeck-{ver}.apk"
     final = out_dir / "readeck-share.apk"
+    shutil.copy2(signed, final_ver)
     shutil.copy2(signed, final)
     if not repo_ks.exists():
         shutil.copy2(stage_ks, repo_ks)
 
-    log(f"OK  {final}  {final.stat().st_size / 1024:.0f} KB")
+    log(f"OK  {final_ver}  {final_ver.stat().st_size / 1024:.0f} KB")
     shutil.rmtree(stage, ignore_errors=True)
 
 

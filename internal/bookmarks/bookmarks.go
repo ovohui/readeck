@@ -293,8 +293,9 @@ type CountResult struct {
 	ByType   map[string]int
 }
 
-// CountAll returns a CountResult of all bookmarks for a given user.
-func (m *BookmarkManager) CountAll(u *users.User) (CountResult, error) {
+// CountAll returns a CountResult of all bookmarks for a given user, optionally
+// excluding bookmarks inside locked/hidden folders.
+func (m *BookmarkManager) CountAll(u *users.User, excludedFolders ...int) (CountResult, error) {
 	ds := Bookmarks.Query().
 		Select(
 			goqu.COUNT(goqu.C("id")).As("count"),
@@ -302,12 +303,18 @@ func (m *BookmarkManager) CountAll(u *users.User) (CountResult, error) {
 			goqu.C("is_archived"),
 			goqu.C("type"),
 		).
-		Where(goqu.C("user_id").Eq(u.ID)).
-		GroupBy(
-			goqu.C("is_marked"),
-			goqu.C("is_archived"),
-			goqu.C("type"),
-		)
+		Where(goqu.C("user_id").Eq(u.ID))
+	if len(excludedFolders) > 0 {
+		ds = ds.Where(goqu.Or(
+			goqu.C("folder_id").Table("b").IsNull(),
+			goqu.C("folder_id").Table("b").NotIn(excludedFolders),
+		))
+	}
+	ds = ds.GroupBy(
+		goqu.C("is_marked"),
+		goqu.C("is_archived"),
+		goqu.C("type"),
+	)
 
 	res := CountResult{ByType: map[string]int{}}
 	items := []*countQueryResult{}

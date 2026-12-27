@@ -13,6 +13,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
+	"codeberg.org/readeck/readeck/internal/bookmarks"
 	"codeberg.org/readeck/readeck/internal/sitecookies"
 	. "codeberg.org/readeck/readeck/internal/testing" //revive:disable:dot-imports
 )
@@ -280,6 +281,40 @@ func TestCustomFeaturesAndUIEndToEnd(t *testing.T) {
 			WithAssert(func(t *testing.T, r *Response) {
 				r.AssertStatus(t, http.StatusSeeOther)
 				require.True(t, strings.HasSuffix(r.Header.Get("Location"), "/bookmarks/folders/manage"), "unexpected redirect Location: %s", r.Header.Get("Location"))
+			}),
+		),
+	)
+
+	// 5. Verify bookmarks inside a locked folder are hidden from /dashboard and /bookmarks/unread
+	secretFolder, err := bookmarks.Folders.Create(admin.User.ID, nil, "私密隐藏")
+	require.NoError(t, err)
+	require.NoError(t, bookmarks.Folders.SetLock(admin.User.ID, secretFolder.ID, "secret123"))
+	var targetBm *bookmarks.Bookmark
+	for _, b := range admin.Bookmarks {
+		if b.UID == bmUID {
+			targetBm = b
+			break
+		}
+	}
+	require.NotNil(t, targetBm)
+	require.NoError(t, targetBm.Update(map[string]any{"folder_id": secretFolder.ID}))
+
+	webClient.Sequence(
+		t,
+		RT(
+			WithName("GET_dashboard_hides_locked_folder_bookmark"),
+			WithTarget("/dashboard"),
+			WithAssert(func(t *testing.T, r *Response) {
+				r.AssertStatus(t, http.StatusOK)
+				require.NotContains(t, string(r.Body), targetBm.UID)
+			}),
+		),
+		RT(
+			WithName("GET_unread_hides_locked_folder_bookmark"),
+			WithTarget("/bookmarks/unread"),
+			WithAssert(func(t *testing.T, r *Response) {
+				r.AssertStatus(t, http.StatusOK)
+				require.NotContains(t, string(r.Body), targetBm.UID)
 			}),
 		),
 	)

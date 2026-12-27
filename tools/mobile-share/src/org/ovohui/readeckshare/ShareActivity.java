@@ -3,6 +3,7 @@ package org.ovohui.readeckshare;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ClipData;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Color;
@@ -31,14 +32,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Receives a shared link, renders the page in a WebView and hands the resulting
- * DOM to Readeck with the html field.
- *
- * <p>Rendering is the point. A share sheet only carries a URL, and for a lot of
- * mobile sites (xiaoheihe, douyin share pages, most single page apps) that URL
- * serves an empty shell whose body is fetched by signed API calls. The desktop
- * browser extension gets around it by scraping the live DOM; this does the same
- * thing on the phone.
+ * Receives shared links/text from any Android app, syncs server Site Cookies into
+ * WebView, renders the page cleanly (with forum comment pruning & lazy-image fixing),
+ * and uploads the rendered HTML to Readeck.
  */
 public class ShareActivity extends Activity {
     private static final String UA_DESKTOP =
@@ -48,12 +44,9 @@ public class ShareActivity extends Activity {
             "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 "
                     + "(KHTML, like Gecko) Chrome/138.0.0.0 Mobile Safari/537.36";
 
-    // Sharing text is not a bare URL: apps wrap it in their own pitch ("快来看看…
-    // 复制打开"), and the link is often glued to Chinese punctuation or to the
-    // next sentence. Stop at whitespace, brackets, quotes and CJK characters.
     private static final Pattern URL_RE =
             Pattern.compile("https?://[^\\s<>\"'（）【】《》「」\\u4e00-\\u9fa5，。、；：！？]+");
-    private static final int MAX_SCROLL_TICKS = 60;
+    private static final int MAX_SCROLL_TICKS = 45;
 
     private static final String JS_SCROLL =
             "(function(){var h=Math.max(document.body?document.body.scrollHeight:0,"
@@ -61,15 +54,37 @@ public class ShareActivity extends Activity {
                     + "window.scrollBy(0,Math.max(600,Math.floor(window.innerHeight*0.9)));"
                     + "return (window.scrollY+window.innerHeight)>=(h-30);})()";
 
+    // Enhanced DOM extractor: resolves lazy attrs, strips comments on Tieba/Discuz/blogs,
+    // keeps unlocked .showhide blocks, and encodes UTF-8 to base64 for chunked Binder transfer.
     private static final String JS_EXTRACT =
-            "(function(){var d=document.documentElement.cloneNode(true);"
+            "(function(){"
+                    + "var d=document.documentElement.cloneNode(true);"
                     + "var ss=d.querySelectorAll('script');"
                     + "for(var i=0;i<ss.length;i++){ss[i].parentNode.removeChild(ss[i]);}"
-                    + "var s='<!DOCTYPE html>'+d.outerHTML;"
+                    + "var lazy=['data-src','data-original','data-lazy-src','data-actualsrc','data-actual-src','data-tb-lazyload','bpic','origin_src','file','zoomfile'];"
+                    + "var imgs=d.querySelectorAll('img');"
+                    + "for(var i=0;i<imgs.length;i++){var el=imgs[i];var src=el.getAttribute('src')||'';"
+                    + "if(!src||/^data:image\\/(gif|svg)/i.test(src)){"
+                    + "for(var k=0;k<lazy.length;k++){var v=el.getAttribute(lazy[k]);if(v){el.setAttribute('src',v);break;}}}}"
+                    + "var host=location.hostname.toLowerCase();"
+                    + "var skipReadability=false;"
+                    + "if(/(^|\\.)tieba\\.baidu\\.com$/.test(host)){"
+                    + "var fp=d.querySelector('.l_post .d_post_content, .j_l_post .d_post_content');"
+                    + "if(fp&&d.querySelector('body')){var art=document.createElement('article');art.appendChild(fp.cloneNode(true));d.querySelector('body').innerHTML='';d.querySelector('body').appendChild(art);skipReadability=true;}}"
+                    + "else if(d.querySelector('#postlist, .plhin, .showhide')){"
+                    + "var dp=d.querySelector('td.t_f, div.t_f, [id^=\"postmessage_\"]');"
+                    + "if(dp&&d.querySelector('body')){var pc=dp.cloneNode(true);"
+                    + "var sh=pc.querySelectorAll('.showhide,[class*=\"showhide\"]');for(var j=0;j<sh.length;j++){sh[j].removeAttribute('class');sh[j].removeAttribute('id');}"
+                    + "var art=document.createElement('article');art.appendChild(pc);d.querySelector('body').innerHTML='';d.querySelector('body').appendChild(art);skipReadability=true;}}"
+                    + "else{var cs=d.querySelectorAll('#comments,.comments,.comment-list,.reply-list,.Comments-container');for(var c=0;c<cs.length;c++){cs[c].parentNode.removeChild(cs[c]);}}"
+                    + "var hd=d.querySelector('head');if(hd){"
+                    + "var mc=hd.querySelectorAll('meta[charset],meta[http-equiv=\"Content-Type\"]');for(var m=0;m<mc.length;m++){mc[m].parentNode.removeChild(mc[m]);}"
+                    + "var meta=document.createElement('meta');meta.setAttribute('charset','utf-8');hd.insertBefore(meta,hd.firstChild);"
+                    + "if(skipReadability){var nr=document.createElement('meta');nr.setAttribute('name','readeck:no-readability');nr.setAttribute('content','1');hd.appendChild(nr);}}"
+                    + "var s='<!DOCTYPE html>\\n'+d.outerHTML;"
                     + "var bytes=new TextEncoder().encode(s);"
                     + "var bin='';var CH=0x8000;"
-                    + "for(var j=0;j<bytes.length;j+=CH){"
-                    + "bin+=String.fromCharCode.apply(null,bytes.subarray(j,j+CH));}"
+                    + "for(var j=0;j<bytes.length;j+=CH){bin+=String.fromCharCode.apply(null,bytes.subarray(j,j+CH));}"
                     + "window.__rdB64=btoa(bin);window.__rdPos=0;"
                     + "return window.__rdB64.length;})()";
 
@@ -97,27 +112,40 @@ public class ShareActivity extends Activity {
         super.onCreate(savedInstanceState);
         targetUrl = extractUrl(getIntent());
         if (targetUrl == null) {
-            Toast.makeText(this, "没有找到链接", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "未找到有效链接", Toast.LENGTH_LONG).show();
             finish();
             return;
         }
         setContentView(buildUi());
 
         if (Prefs.token(this).isEmpty()) {
-            AlertDialog.Builder b = new AlertDialog.Builder(this);
-            b.setTitle("还没登录");
-            b.setMessage("先在「转存 Readeck」里登录，再回来分享。");
-            b.setPositiveButton("去设置", (d, w) -> {
-                startActivity(new Intent(this, MainActivity.class));
-                finish();
-            });
-            b.setNegativeButton("取消", (d, w) -> finish());
-            b.show();
+            new AlertDialog.Builder(this)
+                    .setTitle("还没登录")
+                    .setMessage("请先在 Readeck 设置中完成登录或填写 API 令牌。")
+                    .setPositiveButton("去设置", (d, w) -> {
+                        startActivity(new Intent(this, MainActivity.class));
+                        finish();
+                    })
+                    .setNegativeButton("取消", (d, w) -> finish())
+                    .show();
             return;
         }
 
-        startLoad();
-        // Safety net: a page that never fires onPageFinished must not hang here.
+        // Sync server site cookies if older than 10 minutes, then load page.
+        long age = System.currentTimeMillis() - Prefs.lastCookieSyncMs(this);
+        if (age > 10 * 60 * 1000L) {
+            setStatus("正在同步服务端 Cookie…");
+            new Thread(() -> {
+                try {
+                    Api.syncSiteCookies(this, Prefs.server(this), Prefs.token(this));
+                } catch (Exception ignored) {
+                }
+                ui.post(this::startLoad);
+            }).start();
+        } else {
+            startLoad();
+        }
+
         ui.postDelayed(() -> {
             if (!capturing && !submitting) {
                 setStatus("页面加载超时，尝试直接提取…");
@@ -144,13 +172,12 @@ public class ShareActivity extends Activity {
         FrameLayout root = new FrameLayout(this);
 
         web = new WebView(this);
-        FrameLayout.LayoutParams wp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-        root.addView(web, wp);
+        root.addView(web, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.VERTICAL);
-        bar.setBackgroundColor(Color.argb(230, 24, 24, 27));
+        bar.setBackgroundColor(Color.argb(232, 24, 24, 27));
         bar.setPadding(dp(16), dp(10), dp(16), dp(12));
 
         statusView = new TextView(this);
@@ -175,9 +202,7 @@ public class ShareActivity extends Activity {
 
     private void setStatus(final String text) {
         ui.post(() -> {
-            if (statusView != null) {
-                statusView.setText(text);
-            }
+            if (statusView != null) statusView.setText(text);
         });
     }
 
@@ -215,16 +240,12 @@ public class ShareActivity extends Activity {
             }
 
             @Override
-            public void onReceivedSslError(WebView view, final SslErrorHandler handler,
-                                           SslError error) {
-                // Only reachable on a site whose certificate is broken. Ask instead
-                // of silently trusting it.
+            public void onReceivedSslError(WebView view, final SslErrorHandler handler, SslError error) {
                 ui.post(() -> new AlertDialog.Builder(ShareActivity.this)
-                        .setTitle("证书有问题")
-                        .setMessage("这个页面的 HTTPS 证书校验失败：\n"
-                                + error.getUrl() + "\n\n继续打开有一定风险，仅在你确认站点可信时继续。")
+                        .setTitle("证书校验失败")
+                        .setMessage("该页面 HTTPS 证书异常：" + error.getUrl())
                         .setPositiveButton("继续", (d, w) -> handler.proceed())
-                        .setNegativeButton("放弃", (d, w) -> {
+                        .setNegativeButton("取消", (d, w) -> {
                             handler.cancel();
                             finish();
                         })
@@ -234,16 +255,13 @@ public class ShareActivity extends Activity {
     }
 
     private void startLoad() {
+        setStatus("正在加载 " + targetUrl);
         configureWebView();
         web.loadUrl(targetUrl);
     }
 
-    // ------------------------------------------------------------- capture
-
     private void beginCapture() {
-        if (capturing) {
-            return;
-        }
+        if (capturing) return;
         capturing = true;
         scrollTicks = 0;
         setStatus("正在滚动加载图片…");
@@ -251,9 +269,7 @@ public class ShareActivity extends Activity {
     }
 
     private void scrollTick() {
-        if (web == null) {
-            return;
-        }
+        if (web == null) return;
         scrollTicks++;
         if (scrollTicks > MAX_SCROLL_TICKS) {
             settle();
@@ -263,35 +279,22 @@ public class ShareActivity extends Activity {
             if ("true".equals(value)) {
                 settle();
             } else {
-                ui.postDelayed(this::scrollTick, 260);
+                ui.postDelayed(this::scrollTick, 220);
             }
         });
     }
 
     private void settle() {
-        if (web == null) {
-            return;
-        }
+        if (web == null) return;
         web.evaluateJavascript("window.scrollTo(0,0)", null);
         int wait = Prefs.settleMs(this);
         setStatus("等待页面渲染完成…");
         ui.postDelayed(this::extract, Math.max(300, wait));
     }
 
-    /**
-     * Pulls the page out in chunks.
-     *
-     * <p>evaluateJavascript hands its result back over Binder, which means anything
-     * bigger than a few hundred kilobytes risks a failed transaction — and a real
-     * article page is several megabytes of HTML. So the page is base64 encoded
-     * inside the WebView and fetched 200 KB at a time, which keeps every result
-     * well under the limit and survives CJK content.
-     */
     private void extract() {
-        if (web == null) {
-            return;
-        }
-        setStatus("正在提取页面内容…");
+        if (web == null) return;
+        setStatus("正在提取正文…");
         web.evaluateJavascript(JS_EXTRACT, value -> {
             int total;
             try {
@@ -301,7 +304,7 @@ public class ShareActivity extends Activity {
                 return;
             }
             if (total <= 0) {
-                failed("页面内容为空，可能还没渲染完");
+                failed("页面内容为空");
                 return;
             }
             pullChunk(new StringBuilder(total), total);
@@ -309,9 +312,7 @@ public class ShareActivity extends Activity {
     }
 
     private void pullChunk(final StringBuilder b64, final int expected) {
-        if (web == null) {
-            return;
-        }
+        if (web == null) return;
         web.evaluateJavascript(JS_CHUNK, value -> {
             if (value == null || "null".equals(value)) {
                 failed("读取页面内容中断");
@@ -326,7 +327,7 @@ public class ShareActivity extends Activity {
             }
             b64.append(piece);
             if (b64.length() < expected) {
-                setStatus("正在提取页面内容… " + (b64.length() * 100 / expected) + "%");
+                setStatus("正在提取正文… " + (b64.length() * 100 / expected) + "%");
                 pullChunk(b64, expected);
                 return;
             }
@@ -343,7 +344,7 @@ public class ShareActivity extends Activity {
             return;
         }
         if (html.length() < 200) {
-            failed("取到的内容太短（" + html.length() + " 字节），页面可能没有渲染出来");
+            failed("取到的内容太短，页面可能未渲染完成");
             return;
         }
         web.evaluateJavascript(JS_META, value -> {
@@ -355,7 +356,6 @@ public class ShareActivity extends Activity {
                 title = meta.optString("title", "");
                 url = meta.optString("url", url);
             } catch (Exception ignored) {
-                // A missing title is not worth failing the capture over.
             }
             submit(url, title, html);
         });
@@ -363,7 +363,7 @@ public class ShareActivity extends Activity {
 
     private void submit(final String url, final String title, final String html) {
         submitting = true;
-        setStatus("正在提交到 Readeck（" + (html.length() / 1024) + " KB）…");
+        setStatus("正在上传到 Readeck（" + (html.length() / 1024) + " KB）…");
         final String base = Prefs.server(this);
         final String token = Prefs.token(this);
         new Thread(() -> {
@@ -371,8 +371,8 @@ public class ShareActivity extends Activity {
                 Api.createBookmark(base, token, url, title, html);
                 ui.post(() -> {
                     setStatus("已保存：" + title);
-                    Toast.makeText(this, "已存到 Readeck", Toast.LENGTH_SHORT).show();
-                    ui.postDelayed(this::finish, 700);
+                    Toast.makeText(this, "已保存到 Readeck", Toast.LENGTH_SHORT).show();
+                    ui.postDelayed(this::finish, 600);
                 });
             } catch (final Exception e) {
                 ui.post(() -> failed(describe(e)));
@@ -384,18 +384,16 @@ public class ShareActivity extends Activity {
         submitting = false;
         capturing = true;
         setStatus("失败：" + message);
-        if (isFinishing()) {
-            return;
-        }
+        if (isFinishing()) return;
         new AlertDialog.Builder(this)
-                .setTitle("没能存下完整页面")
+                .setTitle("未能保存完整页面")
                 .setMessage(message)
                 .setPositiveButton("重试", (d, w) -> {
                     capturing = false;
                     submitting = false;
                     startLoad();
                 })
-                .setNeutralButton("只存链接", (d, w) -> submitLinkOnly())
+                .setNeutralButton("仅存链接（由服务端抓取）", (d, w) -> submitLinkOnly())
                 .setNegativeButton("取消", (d, w) -> finish())
                 .show();
     }
@@ -409,7 +407,7 @@ public class ShareActivity extends Activity {
             try {
                 Api.createBookmark(base, token, url, null, null);
                 ui.post(() -> {
-                    Toast.makeText(this, "已存为链接，正文由服务端抓取", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "已提交链接，由服务端抓取", Toast.LENGTH_SHORT).show();
                     finish();
                 });
             } catch (final Exception e) {
@@ -430,29 +428,36 @@ public class ShareActivity extends Activity {
         return String.valueOf(e.getMessage());
     }
 
-    /** Pulls the first http(s) URL out of whatever the sharing app put in the intent. */
-    static String extractUrl(Intent intent) {
-        if (intent == null) {
-            return null;
-        }
-        CharSequence text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
-        if (text == null) {
-            // "转存" in a text selection menu arrives as PROCESS_TEXT instead.
-            text = intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT);
-        }
-        String body = text == null ? "" : text.toString();
-        if (body.isEmpty() && intent.getDataString() != null) {
-            body = intent.getDataString();
-        }
+    static String extractUrlFromText(String body) {
+        if (body == null || body.isEmpty()) return null;
         Matcher m = URL_RE.matcher(body);
-        if (!m.find()) {
-            return null;
-        }
+        if (!m.find()) return null;
         String url = m.group();
-        // Sharing apps love to append punctuation to the link.
         while (url.length() > 8 && "，。、；：！？,.;:!?)]}>\"'".indexOf(url.charAt(url.length() - 1)) >= 0) {
             url = url.substring(0, url.length() - 1);
         }
         return url;
+    }
+
+    static String extractUrl(Intent intent) {
+        if (intent == null) return null;
+        StringBuilder sb = new StringBuilder();
+        CharSequence t = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
+        if (t != null) sb.append(t).append('\n');
+        CharSequence pt = intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT);
+        if (pt != null) sb.append(pt).append('\n');
+        CharSequence subj = intent.getCharSequenceExtra(Intent.EXTRA_SUBJECT);
+        if (subj != null) sb.append(subj).append('\n');
+        String htmlText = intent.getStringExtra(Intent.EXTRA_HTML_TEXT);
+        if (htmlText != null) sb.append(htmlText).append('\n');
+        if (intent.getClipData() != null) {
+            ClipData cd = intent.getClipData();
+            for (int i = 0; i < cd.getItemCount(); i++) {
+                CharSequence itemText = cd.getItemAt(i).getText();
+                if (itemText != null) sb.append(itemText).append('\n');
+            }
+        }
+        if (intent.getDataString() != null) sb.append(intent.getDataString());
+        return extractUrlFromText(sb.toString());
     }
 }

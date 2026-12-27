@@ -40,7 +40,7 @@ const listDefaultLimit = 36
 
 func (h *viewsRouter) withBaseContext(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		count, err := bookmarks.Bookmarks.CountAll(auth.GetUser(r.Context()))
+		count, err := bookmarks.Bookmarks.CountAll(auth.GetUser(r.Context()), blockedFolderIDs(r)...)
 		if err != nil {
 			server.Err(w, r, err)
 			return

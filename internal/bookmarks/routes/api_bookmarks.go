@@ -803,6 +803,12 @@ func (api *apiRouter) withAnnotationList(next http.Handler) http.Handler {
 			Where(
 				goqu.C("user_id").Table("b").Eq(auth.GetUser(r.Context()).ID),
 			)
+		if blocked := blockedFolderIDs(r); len(blocked) > 0 {
+			ds = ds.Where(goqu.Or(
+				goqu.C("folder_id").Table("b").IsNull(),
+				goqu.C("folder_id").Table("b").NotIn(blocked),
+			))
+		}
 
 		ds = ds.
 			Limit(uint(pf.Limit.Value())).
@@ -827,6 +833,12 @@ func (api *apiRouter) withLabelList(next http.Handler) http.Handler {
 			Where(
 				goqu.C("user_id").Table("b").Eq(auth.GetUser(r.Context()).ID),
 			)
+		if blocked := blockedFolderIDs(r); len(blocked) > 0 {
+			ds = ds.Where(goqu.Or(
+				goqu.C("folder_id").Table("b").IsNull(),
+				goqu.C("folder_id").Table("b").NotIn(blocked),
+			))
+		}
 
 		f := forms.BindAs[labelSearchForm](r)
 		if f.Query.Value() != "" {

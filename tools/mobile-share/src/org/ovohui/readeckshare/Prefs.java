@@ -4,9 +4,10 @@ package org.ovohui.readeckshare;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-/** Settings shared by the two activities. */
+/** Settings shared by the unified Readeck app and its share receiver. */
 final class Prefs {
-    static final String DEFAULT_SERVER = "https://readeck.example.com";
+    static final String DEFAULT_SERVER = "https://myreadeck.zh.ovohui.com:15351";
+    static final String APP_VERSION = "V1.1.1";
 
     private Prefs() {
     }
@@ -47,5 +48,13 @@ final class Prefs {
 
     static void setSettleMs(Context ctx, int v) {
         sp(ctx).edit().putInt("settleMs", v).apply();
+    }
+
+    static long lastCookieSyncMs(Context ctx) {
+        return sp(ctx).getLong("lastCookieSyncMs", 0L);
+    }
+
+    static void setLastCookieSyncMs(Context ctx, long ms) {
+        sp(ctx).edit().putLong("lastCookieSyncMs", ms).apply();
     }
 }
