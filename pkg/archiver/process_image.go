@@ -32,7 +32,10 @@ const (
 
 var imagePriority = []string{
 	"image/jpeg",
+	"image/jpg",
+	"image/pjpeg",
 	"image/png",
+	"image/x-png",
 	"image/gif",
 	"image/webp",
 	"image/vnd.microsoft.icon",

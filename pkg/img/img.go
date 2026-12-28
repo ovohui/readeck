@@ -13,6 +13,7 @@ package img
 import (
 	"fmt"
 	"io"
+	"strings"
 )
 
 // ImageCompression is the compression level used for PNG images.
@@ -68,9 +69,28 @@ func AddImageHandler(f Handler, types ...string) {
 	}
 }
 
+// normalizeContentType maps common non-standard image MIME aliases returned by
+// third-party CDNs (such as Coolapk's "image/jpg") to their canonical types.
+func normalizeContentType(contentType string) string {
+	ct := strings.ToLower(strings.TrimSpace(strings.Split(contentType, ";")[0]))
+	switch ct {
+	case "image/jpg", "image/pjpeg", "image/jpe":
+		return "image/jpeg"
+	case "image/x-png":
+		return "image/png"
+	case "image/x-webp":
+		return "image/webp"
+	default:
+		return ct
+	}
+}
+
 // New creates a new Image instance, using the available handlers.
 func New(contentType string, r io.Reader) (Image, error) {
 	handler, ok := handlers[contentType]
+	if !ok {
+		handler, ok = handlers[normalizeContentType(contentType)]
+	}
 	if !ok {
 		return nil, fmt.Errorf("no img handler for %s", contentType)
 	}
