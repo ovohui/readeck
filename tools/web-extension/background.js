@@ -499,9 +499,17 @@ async function capturePage(opts) {
 
   // --- Generic page ---
   const clone = document.documentElement.cloneNode(true)
-  clone.querySelectorAll("script, link[rel='preload'], link[rel='modulepreload'], link[rel='manifest']").forEach((el) => el.remove())
+  clone.querySelectorAll("script:not([type='application/ld+json']), link[rel='preload'], link[rel='modulepreload'], link[rel='manifest']").forEach((el) => el.remove())
   clone.querySelectorAll("[loading='lazy']").forEach((el) => el.removeAttribute("loading"))
-  clone.querySelectorAll("[srcset]").forEach((el) => el.removeAttribute("srcset"))
+  clone.querySelectorAll("img[srcset]").forEach((el) => {
+    const ss = String(el.getAttribute("srcset") || "")
+    const parts = ss.split(",")
+    const last = parts.length ? parts[parts.length - 1].trim().split(/\s+/)[0] : ""
+    if (last && /tapimg\.com\/moment\//i.test(last)) {
+      el.setAttribute("src", last)
+    }
+    el.removeAttribute("srcset")
+  })
 
   // Discuz forum: keep ONLY the main post (floor 1) + its unlocked .showhide blocks; strip comment replies!
   const firstDiscuz = clone.querySelector("td.t_f, div.t_f, [id^='postmessage_']")

@@ -314,6 +314,89 @@ function cleanTitle(s) {
     .replace(/^\s+|\s+$/g, "")
 }
 
+function normalizeBiliURL(u) {
+  u = String(u || "").trim()
+  if (!u) return ""
+  if (u.indexOf("//") === 0) return "https:" + u
+  return u.replace(/^http:\/\//i, "https://")
+}
+
+/**
+ * Handles Bilibili Opus / Read article pages (/opus/<id>, /read/cv<id>) so
+ * their top album cover and inline pictures are preserved and exposed via og:image.
+ */
+function handleOpusOrRead(document) {
+  var titleEl = document.querySelector(".opus-module-title__text, .title-container .title, h1.title")
+  var title = cleanTitle(
+    (titleEl ? titleEl.textContent : "") || document.title || "",
+  )
+  var authorEl = document.querySelector(".opus-module-author__name, .up-name")
+  var author = authorEl ? String(authorEl.textContent || "").trim() : ""
+
+  var coverURL = ""
+  var topImgs = document.querySelectorAll(
+    ".opus-module-top img, .opus-module-top__album img, .banner-img-holder img, .article-holder img, .opus-module-content img",
+  )
+  for (var i = 0; i < topImgs.length; i++) {
+    var src = normalizeBiliURL(topImgs[i].getAttribute("data-src") || topImgs[i].getAttribute("src"))
+    if (!src || !/hdslb\.com/i.test(src)) continue
+    if (/face|avatar|noface|coin-ani|garb|pendant|emote|emoji/i.test(src)) continue
+    coverURL = src
+    break
+  }
+
+  if (coverURL) {
+    setMeta(document, "property", "og:image", coverURL)
+  }
+  if (title) {
+    $.title = title
+    setMeta(document, "property", "og:title", title)
+  }
+  if (author) {
+    $.authors = [author]
+  }
+
+  // If the page is an Opus post with a top album + content body, keep both
+  // together cleanly so readability does not drop the top cover album.
+  var contentEl = document.querySelector(".opus-module-content, .article-holder")
+  if (!contentEl) {
+    return
+  }
+
+  var albumImgs = document.querySelectorAll(".opus-module-top img")
+  var parts = ['<article class="bili-opus">']
+  if (author) {
+    parts.push('<p class="bili-meta">UP：' + escapeHTML(author) + "</p>")
+  }
+  var seen = {}
+  for (var j = 0; j < albumImgs.length; j++) {
+    var s = normalizeBiliURL(albumImgs[j].getAttribute("data-src") || albumImgs[j].getAttribute("src"))
+    if (!s || seen[s] || /face|avatar|noface|coin-ani/i.test(s)) continue
+    seen[s] = true
+    parts.push('<figure><img src="' + escapeHTML(s) + '" alt="' + escapeHTML(title) + '"></figure>')
+  }
+
+  // Normalize protocol-relative //i0.hdslb.com images inside the article body
+  var bodyImgs = contentEl.querySelectorAll("img")
+  for (var k = 0; k < bodyImgs.length; k++) {
+    var bs = normalizeBiliURL(bodyImgs[k].getAttribute("data-src") || bodyImgs[k].getAttribute("src"))
+    if (bs) {
+      bodyImgs[k].setAttribute("src", bs)
+      if (!coverURL && /hdslb\.com/i.test(bs) && !/face|avatar|noface|coin-ani/i.test(bs)) {
+        coverURL = bs
+        setMeta(document, "property", "og:image", coverURL)
+      }
+    }
+  }
+  parts.push(contentEl.innerHTML)
+  parts.push("</article>")
+
+  if (document.body) {
+    document.body.innerHTML = parts.join("\n")
+    setMeta(document, "name", "readeck:no-readability", "1")
+  }
+}
+
 /**
  * @param {Node} document
  */
@@ -324,6 +407,10 @@ exports.documentLoaded = function (document) {
   }
 
   var path = String($.url).replace(/^https?:\/\/[^/]+/, "")
+  if (/^\/(?:opus\/\d+|read\/cv\d+)/i.test(path)) {
+    handleOpusOrRead(document)
+    return
+  }
   if (!/^\/video\/(BV[0-9A-Za-z]+|av\d+)/i.test(path)) {
     return
   }

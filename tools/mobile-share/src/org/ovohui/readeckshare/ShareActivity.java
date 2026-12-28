@@ -59,7 +59,7 @@ public class ShareActivity extends Activity {
     private static final String JS_EXTRACT =
             "(function(){"
                     + "var d=document.documentElement.cloneNode(true);"
-                    + "var ss=d.querySelectorAll('script');"
+                    + "var ss=d.querySelectorAll('script:not([type=\"application/ld+json\"])');"
                     + "for(var i=0;i<ss.length;i++){ss[i].parentNode.removeChild(ss[i]);}"
                     + "var lazy=['data-src','data-original','data-lazy-src','data-actualsrc','data-actual-src','data-tb-lazyload','bpic','origin_src','file','zoomfile'];"
                     + "var imgs=d.querySelectorAll('img');"

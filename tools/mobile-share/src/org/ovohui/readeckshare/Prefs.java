@@ -7,7 +7,7 @@ import android.content.SharedPreferences;
 /** Settings shared by the unified Readeck app and its share receiver. */
 final class Prefs {
     static final String DEFAULT_SERVER = "https://myreadeck.zh.ovohui.com:15351";
-    static final String APP_VERSION = "V1.1.1";
+    static final String APP_VERSION = "V1.1.2";
 
     private Prefs() {
     }

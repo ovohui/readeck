@@ -11,6 +11,7 @@ import (
 
 	"codeberg.org/readeck/readeck/pkg/domutils"
 	"golang.org/x/net/html"
+	"golang.org/x/net/html/atom"
 
 	"github.com/andybalholm/cascadia"
 	"github.com/dop251/goja"
@@ -441,7 +442,9 @@ func (m *domModule) createNodePrototype() *goja.Object { //nolint:gocognit,gocyc
 	_ = p.Set("createElement", m.r.ToValue(func(call goja.FunctionCall) goja.Value {
 		name, ok := call.Argument(0).Export().(string)
 		if ok && name != "" {
-			np := m.newNodeValue(dom.CreateElement(name))
+			el := dom.CreateElement(name)
+			el.DataAtom = atom.Lookup([]byte(strings.ToLower(name)))
+			np := m.newNodeValue(el)
 			return np
 		}
 		return goja.Undefined()

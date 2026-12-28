@@ -137,6 +137,10 @@ var assetHosts = map[string]string{
 	"img.baidu.com":                  "tieba.baidu.com",
 	"tb1.bdstatic.com":               "tieba.baidu.com",
 	"tb2.bdstatic.com":               "tieba.baidu.com",
+	"image.coolapk.com":              "coolapk.com",
+	"tapimg.com":                     "taptap.cn",
+	"img2-tc.tapimg.com":             "taptap.cn",
+	"img3-tc.tapimg.com":             "taptap.cn",
 }
 
 // save writes the current store to disk atomically via a temporary file rename
