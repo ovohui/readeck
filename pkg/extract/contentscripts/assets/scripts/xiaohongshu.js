@@ -388,13 +388,26 @@ function noteFromDOM(doc) {
  * @param {string} title
  */
 function pushPicture(parts, item, title) {
-  if (item.url) {
-    var attrs = ' src="' + escapeHTML(item.url) + '" alt="' + escapeHTML(title) + '"'
-    if (item.width) {
-      attrs += ' width="' + item.width + '" height="' + item.height + '"'
-    }
-    parts.push("<figure><img" + attrs + "></figure>")
+  if (!item.url && !item.live) {
+    return
   }
+  if (item.live) {
+    var vAttrs = ' src="' + escapeHTML(item.live) + '"'
+    if (item.url) {
+      vAttrs += ' poster="' + escapeHTML(item.url) + '"'
+    }
+    if (item.width) {
+      vAttrs += ' width="' + item.width + '" height="' + item.height + '"'
+    }
+    vAttrs += ' autoplay loop muted playsinline controls preload="metadata"'
+    parts.push('<figure class="xhs-live"><video' + vAttrs + "></video></figure>")
+    return
+  }
+  var attrs = ' src="' + escapeHTML(item.url) + '" alt="' + escapeHTML(title) + '"'
+  if (item.width) {
+    attrs += ' width="' + item.width + '" height="' + item.height + '"'
+  }
+  parts.push("<figure><img" + attrs + "></figure>")
 }
 
 /**
@@ -558,6 +571,30 @@ exports.documentLoaded = function (document) {
     return
   }
   body.innerHTML = parts.join("")
+
+  // Always resolve a cover URL for both picture notes and video notes so that
+  // the bookmark list never falls back to a blank grey placeholder even when
+  // server-side ffmpeg frame extraction is unavailable.
+  var coverURL = ""
+  if (items.length > 0 && items[0].url) {
+    coverURL = items[0].url
+  } else if (note && note.video && note.video.media && note.video.media.video && note.video.media.video.cover) {
+    coverURL = secureURL(unescapeJSON(note.video.media.video.cover))
+  } else if (note && note.cover && note.cover.urlDefault) {
+    coverURL = secureURL(unescapeJSON(note.cover.urlDefault))
+  } else if (note && note.cover && note.cover.urlPre) {
+    coverURL = secureURL(unescapeJSON(note.cover.urlPre))
+  }
+  if (!coverURL) {
+    var ogImg = document.querySelector('meta[property="og:image"]')
+    if (ogImg) {
+      coverURL = secureURL(String(ogImg.getAttribute("content") || ""))
+    }
+  }
+  if (coverURL) {
+    setMeta(document, "property", "og:image", coverURL)
+    setMeta(document, "name", "twitter:image", coverURL)
+  }
 
   // The reader takes the title from og:title ("... - 小红书" is the page
   // title, not the note title) and the excerpt from og:description.

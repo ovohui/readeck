@@ -1,0 +1,6 @@
+{
+  "title": ["//meta[@property='og:title']/@content", "//title"],
+  "author": ["//meta[@name='twitter:creator']/@content", "//*[@data-testid='User-Name']"],
+  "body": ["//article[contains(@class,'x-thread')]", "//article[@data-testid='tweet']"],
+  "strip": ["//nav", "//header", "//*[@data-testid='sidebarColumn']", "//*[@data-testid='BottomBar']"]
+}

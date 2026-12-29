@@ -30,6 +30,8 @@ type BookmarkAnnotation struct {
 	EndSelector   string    `json:"end_selector"`
 	EndOffset     int       `json:"end_offset"`
 	Color         string    `json:"color"`
+	Style         string    `json:"style,omitempty"`
+	TextColor     string    `json:"text_color,omitempty"`
 	Created       time.Time `json:"created"`
 	Text          string    `json:"text"`
 	Note          string    `json:"note"`

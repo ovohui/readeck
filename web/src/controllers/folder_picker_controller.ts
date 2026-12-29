@@ -1,4 +1,4 @@
-﻿// SPDX-FileCopyrightText: © 2026 Readeck custom build
+// SPDX-FileCopyrightText: © 2026 Readeck custom build
 //
 // SPDX-License-Identifier: AGPL-3.0-only
 

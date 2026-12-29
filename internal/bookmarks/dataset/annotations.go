@@ -37,6 +37,12 @@ func AnnotationCallback(withNote bool) bookmarks.AnnotationCallback {
 		}
 		dom.SetAttribute(n, "data-annotation-id-value", a.ID)
 		dom.SetAttribute(n, "data-annotation-color", color)
+		if a.Style != "" {
+			dom.SetAttribute(n, "data-annotation-style", a.Style)
+		}
+		if a.TextColor != "" {
+			dom.SetAttribute(n, "data-annotation-text-color", a.TextColor)
+		}
 
 		// If there is a note, we add an extra, empty, rd-annotation tag that contains the note.
 		if withNote && a.Note != "" && index+1 == ln {
@@ -107,6 +113,8 @@ type Annotation struct {
 	Text             string    `json:"text"`
 	Created          time.Time `json:"created"`
 	Color            string    `json:"color"`
+	Style            string    `json:"style,omitempty"`
+	TextColor        string    `json:"text_color,omitempty"`
 	Note             string    `json:"note"`
 	BookmarkID       string    `json:"bookmark_id"`
 	BookmarkHref     string    `json:"bookmark_href"`

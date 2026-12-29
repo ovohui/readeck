@@ -1,0 +1,199 @@
+// SPDX-FileCopyrightText: © 2026 Readeck custom build
+//
+// SPDX-License-Identifier: AGPL-3.0-only
+
+package docs
+
+import (
+	"fmt"
+	"os"
+	"runtime"
+	"strconv"
+	"strings"
+	"time"
+
+	. "codeberg.org/readeck/readeck/components"
+)
+
+var serverStartTime = time.Now()
+
+type systemStats struct {
+	Version      string
+	BuildDate    string
+	GoVersion    string
+	OS           string
+	Arch         string
+	NumCPU       int
+	Goroutines   int
+	Uptime       string
+	LoadAvg      string
+	MemUsedText  string
+	MemTotalText string
+	MemPercent   int
+	SwapUsedText string
+	SwapTotalTxt string
+	SwapPercent  int
+	HeapMB       string
+	DBSize       string
+	DiskUsage    string
+	StorageRoot  string
+}
+
+func collectSystemStats(version, buildDate, dbSize, diskUsage, storageRoot string) systemStats {
+	var ms runtime.MemStats
+	runtime.ReadMemStats(&ms)
+
+	up := time.Since(serverStartTime).Truncate(time.Second)
+	st := systemStats{
+		Version:     version,
+		BuildDate:   buildDate,
+		GoVersion:   runtime.Version(),
+		OS:          runtime.GOOS,
+		Arch:        runtime.GOARCH,
+		NumCPU:      runtime.NumCPU(),
+		Goroutines:  runtime.NumGoroutine(),
+		Uptime:      up.String(),
+		LoadAvg:     "N/A",
+		HeapMB:      fmt.Sprintf("%.1f MB", float64(ms.HeapAlloc)/(1024*1024)),
+		DBSize:      dbSize,
+		DiskUsage:   diskUsage,
+		StorageRoot: storageRoot,
+	}
+
+	if raw, err := os.ReadFile("/proc/loadavg"); err == nil {
+		fields := strings.Fields(string(raw))
+		if len(fields) >= 3 {
+			st.LoadAvg = strings.Join(fields[:3], " / ")
+		}
+	}
+
+	if raw, err := os.ReadFile("/proc/meminfo"); err == nil {
+		kv := map[string]int64{}
+		for _, line := range strings.Split(string(raw), "\n") {
+			parts := strings.Fields(line)
+			if len(parts) >= 2 {
+				k := strings.TrimSuffix(parts[0], ":")
+				if v, err := strconv.ParseInt(parts[1], 10, 64); err == nil {
+					kv[k] = v * 1024
+				}
+			}
+		}
+		total := kv["MemTotal"]
+		avail := kv["MemAvailable"]
+		if total > 0 {
+			used := total - avail
+			st.MemUsedText = fmt.Sprintf("%.2f GB", float64(used)/(1024*1024*1024))
+			st.MemTotalText = fmt.Sprintf("%.2f GB", float64(total)/(1024*1024*1024))
+			st.MemPercent = int(used * 100 / total)
+		}
+		stotal := kv["SwapTotal"]
+		sfree := kv["SwapFree"]
+		if stotal > 0 {
+			sused := stotal - sfree
+			st.SwapUsedText = fmt.Sprintf("%.2f GB", float64(sused)/(1024*1024*1024))
+			st.SwapTotalTxt = fmt.Sprintf("%.2f GB", float64(stotal)/(1024*1024*1024))
+			st.SwapPercent = int(sused * 100 / stotal)
+		}
+	}
+	return st
+}
+
+templ (v Views) systemStatus(st systemStats) {
+	@Page("系统状态与帮助", WithSideMenu(v.systemMenu())) {
+		<div class="max-w-5xl mx-auto space-y-6">
+			<div>
+				<h1 class="title text-h2 m-0">系统状态与帮助</h1>
+				<p class="text-sm text-gray-600 mt-1">当前 Readeck 定制服务端的版本、运行环境与资源占用概览。</p>
+			</div>
+
+			<div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+				<div class="rounded-xl border border-gray-200 bg-white p-4">
+					<div class="text-xs text-gray-500">服务端版本</div>
+					<div class="text-xl font-bold mt-1">{ st.Version }</div>
+					<div class="text-xs text-gray-400 mt-0.5">{ st.BuildDate }</div>
+				</div>
+				<div class="rounded-xl border border-gray-200 bg-white p-4">
+					<div class="text-xs text-gray-500">系统架构</div>
+					<div class="text-xl font-bold mt-1">{ st.OS }/{ st.Arch }</div>
+					<div class="text-xs text-gray-400 mt-0.5">{ st.GoVersion }</div>
+				</div>
+				<div class="rounded-xl border border-gray-200 bg-white p-4">
+					<div class="text-xs text-gray-500">CPU 核心 / 负载</div>
+					<div class="text-xl font-bold mt-1">{ st.NumCPU } 核</div>
+					<div class="text-xs text-gray-400 mt-0.5">{ st.LoadAvg }</div>
+				</div>
+				<div class="rounded-xl border border-gray-200 bg-white p-4">
+					<div class="text-xs text-gray-500">运行时长 / 协程</div>
+					<div class="text-xl font-bold mt-1">{ st.Uptime }</div>
+					<div class="text-xs text-gray-400 mt-0.5">{ st.Goroutines } goroutines · 堆 { st.HeapMB }</div>
+				</div>
+			</div>
+
+			<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+				<div class="rounded-xl border border-gray-200 bg-white p-5 space-y-3">
+					<h2 class="text-base font-bold m-0">主机内存与 Swap</h2>
+					if st.MemTotalText != "" {
+						<div>
+							<div class="flex justify-between text-xs text-gray-600 mb-1">
+								<span>物理内存</span>
+								<span>{ st.MemUsedText } / { st.MemTotalText }（{ st.MemPercent }%）</span>
+							</div>
+							<div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
+								<div class="h-full bg-blue-500 rounded-full" style={ fmt.Sprintf("width: %d%%", st.MemPercent) }></div>
+							</div>
+						</div>
+					}
+					if st.SwapTotalTxt != "" {
+						<div>
+							<div class="flex justify-between text-xs text-gray-600 mb-1">
+								<span>Swap 交换空间</span>
+								<span>{ st.SwapUsedText } / { st.SwapTotalTxt }（{ st.SwapPercent }%）</span>
+							</div>
+							<div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
+								<div class="h-full bg-orange-500 rounded-full" style={ fmt.Sprintf("width: %d%%", st.SwapPercent) }></div>
+							</div>
+						</div>
+					}
+				</div>
+
+				<div class="rounded-xl border border-gray-200 bg-white p-5 space-y-2">
+					<h2 class="text-base font-bold m-0">存储统计</h2>
+					<div class="text-sm text-gray-700 flex justify-between">
+						<span>数据库大小</span>
+						<strong>{ st.DBSize }</strong>
+					</div>
+					<div class="text-sm text-gray-700 flex justify-between">
+						<span>书签归档占用</span>
+						<strong>{ st.DiskUsage }</strong>
+					</div>
+					<div class="text-xs text-gray-500 pt-1">
+						归档目录：<code>{ st.StorageRoot }</code>
+					</div>
+				</div>
+			</div>
+
+			<div class="rounded-xl border border-gray-200 bg-white p-5">
+				<h2 class="text-base font-bold m-0 mb-3">常用管理入口</h2>
+				<div class="grid grid-cols-2 md:grid-cols-3 gap-3 text-sm">
+					<a class="p-3 rounded-lg border border-gray-200 hover:bg-gray-50 font-medium" href={ URL(ctx, "/bookmarks/shares") }>分享汇总管理 →</a>
+					<a class="p-3 rounded-lg border border-gray-200 hover:bg-gray-50 font-medium" href={ URL(ctx, "/bookmarks/adapters") }>网站整理适配器 →</a>
+					<a class="p-3 rounded-lg border border-gray-200 hover:bg-gray-50 font-medium" href={ URL(ctx, "/bookmarks/storage") }>空间清理与补抓 →</a>
+					<a class="p-3 rounded-lg border border-gray-200 hover:bg-gray-50 font-medium" href={ URL(ctx, "/bookmarks/settings/domain") }>域名与直链设置 →</a>
+					<a class="p-3 rounded-lg border border-gray-200 hover:bg-gray-50 font-medium" href={ URL(ctx, "/docs/api") }>API 文档 →</a>
+					<a class="p-3 rounded-lg border border-gray-200 hover:bg-gray-50 font-medium" href={ URL(ctx, "/docs/about") }>关于与许可证 →</a>
+				</div>
+			</div>
+		</div>
+	}
+}
+
+templ (v Views) systemMenu() {
+	@SideMenuTitle() {
+		帮助与系统
+	}
+	<menu>
+		<li><a href={ URL(ctx, "/docs/") } data-current="true">@Icon("o-info")<span class="grow">系统状态</span></a></li>
+		<li><a href={ URL(ctx, "/docs/api") }>@Icon("o-code")<span class="grow">API 文档</span></a></li>
+		<li><a href={ URL(ctx, "/docs/about") }>@Icon("o-bookmark")<span class="grow">关于 Readeck</span></a></li>
+	</menu>
+}

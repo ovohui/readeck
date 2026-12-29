@@ -19,6 +19,8 @@ export default class extends Controller {
     "root",
     "controls",
     "color",
+    "styleBtn",
+    "textColorBtn",
     "note",
     "arrow",
     "whenNew",
@@ -38,6 +40,8 @@ export default class extends Controller {
   declare readonly rootTarget: HTMLElement
   declare readonly controlsTarget: HTMLElement
   declare readonly colorTargets: HTMLInputElement[]
+  declare readonly styleBtnTargets: HTMLButtonElement[]
+  declare readonly textColorBtnTargets: HTMLButtonElement[]
   declare readonly noteTarget: HTMLTextAreaElement
   declare readonly arrowTarget: HTMLElement
   declare readonly whenNewTargets: HTMLElement[]
@@ -52,11 +56,15 @@ export default class extends Controller {
   declare annotation: Annotation | null
   declare payload: selectionPayload | null
   declare currentIDs: string[]
+  declare selectedStyles: Set<string>
+  declare selectedTextColor: string
 
   override connect() {
     this.annotation = null
     this.payload = null
     this.currentIDs = []
+    this.selectedStyles = new Set()
+    this.selectedTextColor = ""
 
     this.colorTargets.forEach((e) => {
       e.addEventListener("click", (evt) => {
@@ -143,6 +151,7 @@ export default class extends Controller {
 
     // Show controls
     this.controlsTarget.classList.remove(this.hiddenClass)
+    this.#syncStyleUI()
 
     /**
      * Hide the controls on Escape.
@@ -298,6 +307,49 @@ export default class extends Controller {
     })
   }
 
+  toggleStyle(evt: Event) {
+    const btn = evt.currentTarget as HTMLButtonElement
+    const style = btn.dataset.annotationsStyleParam || ""
+    if (!style) {
+      return
+    }
+    const underlineStyles = ["underline", "wavy", "dashed"]
+    if (underlineStyles.includes(style)) {
+      if (this.selectedStyles.has(style)) {
+        this.selectedStyles.delete(style)
+      } else {
+        underlineStyles.forEach((s) => this.selectedStyles.delete(s))
+        this.selectedStyles.add(style)
+      }
+    } else if (this.selectedStyles.has(style)) {
+      this.selectedStyles.delete(style)
+    } else {
+      this.selectedStyles.add(style)
+    }
+    this.#syncStyleUI()
+  }
+
+  pickTextColor(evt: Event) {
+    const btn = evt.currentTarget as HTMLButtonElement
+    this.selectedTextColor = btn.dataset.annotationsTextcolorParam || ""
+    this.#syncStyleUI()
+  }
+
+  #syncStyleUI() {
+    this.styleBtnTargets.forEach((btn) => {
+      const s = btn.dataset.annotationsStyleParam || ""
+      const active = this.selectedStyles.has(s)
+      btn.setAttribute("aria-pressed", active ? "true" : "false")
+      btn.classList.toggle("is-active", active)
+    })
+    this.textColorBtnTargets.forEach((btn) => {
+      const c = btn.dataset.annotationsTextcolorParam || ""
+      const active = c === this.selectedTextColor
+      btn.setAttribute("aria-pressed", active ? "true" : "false")
+      btn.classList.toggle("is-active", active)
+    })
+  }
+
   #getNote() {
     if (!this.hasNoteTarget) {
       return
@@ -341,6 +393,8 @@ export default class extends Controller {
     const body = {
       ...this.payload,
       color: this.colorValue,
+      style: Array.from(this.selectedStyles).join(" "),
+      text_color: this.selectedTextColor,
       note: this.#getNote(),
     }
 
@@ -363,8 +417,14 @@ export default class extends Controller {
     // Common body
     const body: {
       color: string
+      style: string
+      text_color: string
       note?: string
-    } = {color: this.colorValue}
+    } = {
+      color: this.colorValue,
+      style: Array.from(this.selectedStyles).join(" "),
+      text_color: this.selectedTextColor,
+    }
 
     // Can only change the note when there's one updated item
     if (this.currentIDs.length == 1) {

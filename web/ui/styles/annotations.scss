@@ -49,6 +49,50 @@
       --annotation-bg: var(--color-hl-green);
       --annotation-border: var(--color-hl-green-dark);
     }
+
+    &[data-annotation-style~="bold"] {
+      font-weight: 700;
+    }
+
+    &[data-annotation-style~="underline"] {
+      text-decoration-line: underline;
+      text-decoration-style: solid;
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 3px;
+      text-decoration-color: rgb(var(--annotation-border));
+    }
+
+    &[data-annotation-style~="wavy"] {
+      text-decoration-line: underline;
+      text-decoration-style: wavy;
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 3px;
+      text-decoration-color: rgb(var(--annotation-border));
+    }
+
+    &[data-annotation-style~="dashed"] {
+      text-decoration-line: underline;
+      text-decoration-style: dashed;
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 3px;
+      text-decoration-color: rgb(var(--annotation-border));
+    }
+
+    &[data-annotation-text-color="red"] {
+      color: #c92a2a;
+    }
+    &[data-annotation-text-color="blue"] {
+      color: #1971c2;
+    }
+    &[data-annotation-text-color="green"] {
+      color: #2b8a3e;
+    }
+    &[data-annotation-text-color="orange"] {
+      color: #d9480f;
+    }
+    &[data-annotation-text-color="purple"] {
+      color: #6741d9;
+    }
   }
 
   .annotator {
@@ -95,6 +139,38 @@
 
     &--colors {
       @apply flex items-center gap-2;
+    }
+
+    &--styles {
+      @apply flex flex-wrap items-center gap-1.5;
+    }
+
+    &--style-btn {
+      @apply inline-flex items-center justify-center px-2 py-0.5 text-xs font-medium rounded border border-gray-300 bg-white text-gray-800 cursor-pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+
+      &.is-active,
+      &[aria-pressed="true"] {
+        @apply bg-primary text-white border-primary;
+      }
+    }
+
+    &--text-color {
+      @apply w-5 h-5 rounded-full border-2 border-gray-300 cursor-pointer relative;
+
+      &[data-value=""] {
+        background: linear-gradient(135deg, #fff 45%, #e03131 45%, #e03131 55%, #fff 55%);
+      }
+      &[data-value="red"] { background-color: #c92a2a; }
+      &[data-value="blue"] { background-color: #1971c2; }
+      &[data-value="green"] { background-color: #2b8a3e; }
+      &[data-value="orange"] { background-color: #d9480f; }
+      &[data-value="purple"] { background-color: #6741d9; }
+
+      &.is-active,
+      &[aria-pressed="true"] {
+        @apply border-app-fg ring-1 ring-app-fg;
+      }
     }
 
     &--arrow {

@@ -128,7 +128,7 @@ func (h *viewsRouter) aiClean(w http.ResponseWriter, r *http.Request) {
 	case "links":
 		instruction = "删除导航、相关文章、推荐阅读、作者简介、评论和所有链接列表；保留正文段落和图片。不要保留任何多余的超链接。"
 	case "clean":
-		base := "按原文的标题层级整理正文：保留 h2/h3、段落、列表、引用和图片；删除广告、导航、来源声明、作者卡、相关推荐、评论、二维码等无关元素。"
+		base := "你是专业排版编辑。请严格按以下要求整理正文 HTML：\n1. 完整保留所有 <img>、<video>、<figure>、./_resources/ 离线图片/视频标签、代码块 <pre><code>、引用 <blockquote> 以及原文 h2/h3 标题层级。\n2. 彻底删除广告、导航栏、面包屑、作者卡片、二维码、关注引导、版权声明、相关推荐、评论区和无意义重复按钮。\n3. 合并被错误拆断的段落，修正明显错位换行，保持原文语言与信息不失真。"
 		if instruction != "" {
 			base += "\n用户额外要求：" + instruction
 		}
@@ -168,10 +168,31 @@ func (h *viewsRouter) aiClean(w http.ResponseWriter, r *http.Request) {
 			fail(server.Locale(r.Context()).Gettext("Please enter an instruction for AI first."))
 			return
 		}
-		system := "你是阅读助手。只根据下面的文章内容回答用户，不要编造；用中文，简洁。"
-		context := fmt.Sprintf("标题: %s\nURL: %s\n\n正文:\n%s\n\n图片:\n%s",
-			b.Title, b.URL, outline, aiImageList(images))
-		answer, err := client.Ask(aiCtx, system, context+"\n\n用户要求:\n"+instruction)
+		system := "你是专业阅读助手。严格基于文章内容用简洁流畅的中文回答，可用短列表和加粗突出重点，不要编造原文不存在的信息。"
+		var histBuf strings.Builder
+		if rawHist := strings.TrimSpace(r.FormValue("history")); rawHist != "" {
+			var hist []struct {
+				Role    string `json:"role"`
+				Content string `json:"content"`
+			}
+			if json.Unmarshal([]byte(rawHist), &hist) == nil && len(hist) > 0 {
+				histBuf.WriteString("\n\n历史对话:\n")
+				start := 0
+				if len(hist) > 8 {
+					start = len(hist) - 8
+				}
+				for _, m := range hist[start:] {
+					role := "用户"
+					if m.Role == "assistant" {
+						role = "助手"
+					}
+					histBuf.WriteString(role + ": " + m.Content + "\n")
+				}
+			}
+		}
+		context := fmt.Sprintf("标题: %s\nURL: %s\n\n正文:\n%s\n\n图片:\n%s%s",
+			b.Title, b.URL, outline, aiImageList(images), histBuf.String())
+		answer, err := client.Ask(aiCtx, system, context+"\n\n用户最新问题:\n"+instruction)
 		if err != nil {
 			server.Log(r).Warn("ai chat", slog.Any("err", err))
 			fail(server.Locale(r.Context()).Gettext("AI cleanup failed: %s", err.Error()))

@@ -1,0 +1,138 @@
+// SPDX-FileCopyrightText: © 2026 Readeck custom build
+//
+// SPDX-License-Identifier: AGPL-3.0-only
+
+package routes
+
+import (
+	"fmt"
+
+	"codeberg.org/readeck/readeck/internal/bookmarks"
+	"codeberg.org/readeck/readeck/internal/profile"
+
+	. "codeberg.org/readeck/readeck/components"
+)
+
+templ (v Views) adapterList(items []*bookmarks.SiteAdapter, editName, editCode string, editEnabled bool) {
+	{{ title := "网站整理适配器" }}
+	@PageStd(title, WithSideMenu(profile.Views{}.Menu())) {
+		<div class="max-w-5xl mx-auto space-y-6">
+			<div class="flex flex-wrap items-start justify-between gap-4">
+				<div>
+					<h1 class="title text-h2 m-0">{ title }</h1>
+					<p class="text-sm text-gray-600 mt-1">
+						为不同网站独立编写或导入整理规则脚本（优先于通用提取器执行），保存即自动热重载，无需重启服务端。
+					</p>
+				</div>
+				<div class="flex flex-wrap gap-2">
+					<a class="btn-outlined btn-primary py-1.5 px-3 text-sm rounded-lg" href={ URL(ctx, "/bookmarks/adapters/template") }>下载脚本模板 (.js)</a>
+					<a class="btn-outlined btn-primary py-1.5 px-3 text-sm rounded-lg" href={ string(URL(ctx, "/bookmarks/adapters/template")) + "?kind=guide" }>下载 AI 编写提示词 (.md)</a>
+					<form method="post" action={ URL(ctx, "/bookmarks/adapters/reload") } data-turbo="false" class="inline">
+						<button type="submit" class="btn btn-primary py-1.5 px-3 text-sm rounded-lg">一键热重载</button>
+					</form>
+				</div>
+			</div>
+
+			<div class="overflow-x-auto rounded-xl border border-gray-200 bg-white">
+				<table class="w-full text-sm text-left border-collapse">
+					<thead>
+						<tr class="border-b border-gray-200 bg-gray-50 text-gray-600">
+							<th class="py-3 px-4 font-semibold">适配器名称</th>
+							<th class="py-3 px-3 font-semibold">匹配域名 / 说明</th>
+							<th class="py-3 px-3 font-semibold">状态</th>
+							<th class="py-3 px-3 font-semibold">更新时间</th>
+							<th class="py-3 px-4 font-semibold text-right">操作</th>
+						</tr>
+					</thead>
+					<tbody>
+						if len(items) == 0 {
+							<tr>
+								<td colspan="5" class="py-6 px-4 text-center text-gray-500">
+									当前暂无自定义适配器，所有网站均自动走内置与通用提取器。可在下方新建或上传 .js 适配器。
+								</td>
+							</tr>
+						} else {
+							for _, ad := range items {
+								<tr class="border-b border-gray-100 last:border-b-0 hover:bg-gray-50">
+									<td class="py-3 px-4 font-semibold">
+										<code>{ ad.Name }.js</code>
+										<div class="text-xs text-gray-400 font-normal">{ fmt.Sprintf("%.1f KB", float64(ad.Size)/1024.0) }</div>
+									</td>
+									<td class="py-3 px-3">
+										if ad.Domains != "" {
+											<div class="text-xs font-medium text-blue-700">{ ad.Domains }</div>
+										}
+										if ad.Description != "" {
+											<div class="text-xs text-gray-600 mt-0.5">{ ad.Description }</div>
+										} else {
+											<span class="text-xs text-gray-400">未填写注释说明</span>
+										}
+									</td>
+									<td class="py-3 px-3 whitespace-nowrap">
+										if ad.Enabled {
+											<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">已启用</span>
+										} else {
+											<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600">已停用</span>
+										}
+									</td>
+									<td class="py-3 px-3 whitespace-nowrap text-gray-600 text-xs">{ LocalDateTime(ctx, ad.ModTime) }</td>
+									<td class="py-3 px-4 whitespace-nowrap text-right">
+										<div class="inline-flex items-center gap-1.5">
+											<a class="btn-outlined btn-primary py-1 px-2 text-xs rounded" href={ string(URL(ctx, "/bookmarks/adapters")) + "?edit=" + ad.Name }>编辑</a>
+											<form method="post" action={ URL(ctx, "/bookmarks/adapters/toggle") } data-turbo="false" class="inline">
+												<input type="hidden" name="name" value={ ad.Name }/>
+												<button type="submit" class="btn-outlined py-1 px-2 text-xs rounded">
+													if ad.Enabled {
+														停用
+													} else {
+														启用
+													}
+												</button>
+											</form>
+											<form method="post" action={ URL(ctx, "/bookmarks/adapters/delete") } data-turbo="false" class="inline">
+												<input type="hidden" name="name" value={ ad.Name }/>
+												<button type="submit" class="btn-outlined btn-danger py-1 px-2 text-xs rounded">删除</button>
+											</form>
+										</div>
+									</td>
+								</tr>
+							}
+						}
+					</tbody>
+				</table>
+			</div>
+
+			<form method="post" action={ URL(ctx, "/bookmarks/adapters/save") } enctype="multipart/form-data" data-turbo="false" class="rounded-xl border border-gray-200 bg-white p-5 space-y-4">
+				<h2 class="text-lg font-bold m-0">
+					if editName != "" {
+						编辑适配器：{ editName }.js
+					} else {
+						新建 / 上传网站适配器
+					}
+				</h2>
+				<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+					<label class="block text-sm">
+						<span class="font-medium">适配器名称（英文/数字，不含 .js）</span>
+						<input type="text" name="name" value={ editName } placeholder="例如：weibo 或 bilibili-custom" class="form-input w-full mt-1"/>
+					</label>
+					<label class="block text-sm">
+						<span class="font-medium">或直接上传 .js 文件</span>
+						<input type="file" name="file" accept=".js" class="form-input w-full mt-1"/>
+					</label>
+				</div>
+				<label class="block text-sm">
+					<span class="font-medium">适配器脚本源码（JavaScript）</span>
+					<textarea name="code" rows="16" class="form-textarea w-full mt-1 font-mono text-xs">{ editCode }</textarea>
+				</label>
+				<div class="flex items-center justify-between">
+					<label class="inline-flex items-center gap-2 text-sm cursor-pointer">
+						<input type="hidden" name="enabled" value="0"/>
+						<input type="checkbox" name="enabled" value="1" class="form-checkbox" checked?={ editEnabled }/>
+						<span>保存后立即启用并热重载</span>
+					</label>
+					<button type="submit" class="btn btn-primary py-2 px-5 rounded-lg">保存并热重载</button>
+				</div>
+			</form>
+		</div>
+	}
+}

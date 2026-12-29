@@ -202,6 +202,7 @@ templ (c Components) articleContent(item *dataset.Bookmark, html io.Reader) {
 						dir={ Tern(func() bool { return item.TextDirection != "" }, item.TextDirection, "ltr") }
 						data-controller="styler modal-images modal-videos"
 						data-modal-images-selector-value="img[src]:not([data-iframe-params])"
+						data-modal-images-rotate-url-value={ URL(ctx, "/bookmarks", item.UID, "rotate") }
 						data-modal-videos-selector-value="img[data-iframe-params]"
 						data-modal-videos-base-url-value={ URL(ctx, "/videoplayer") + "?type=embed" }
 						data-annotations-target="root"
@@ -259,6 +260,14 @@ templ (c Components) articleAnnotator() {
 			{"green", L(ctx).Gettext("Green")},
 			{"none", L(ctx).Gettext("Transparent")},
 		}
+		textColors := [][2]string{
+			{"", "默认"},
+			{"red", "红字"},
+			{"blue", "蓝字"},
+			{"green", "绿字"},
+			{"orange", "橙字"},
+			{"purple", "紫字"},
+		}
 	}}
 	<div class="annotator hidden" data-annotations-target="controls">
 		<div class="annotator--arrow" data-annotations-target="arrow"></div>
@@ -273,6 +282,60 @@ templ (c Components) articleAnnotator() {
 						aria-label={ c[1] }
 						data-annotations-target="color"
 					/>
+				}
+			</div>
+			<div class="annotator--styles">
+				<button
+					type="button"
+					class="annotator--style-btn font-bold"
+					data-action="click->annotations#toggleStyle"
+					data-annotations-style-param="bold"
+					data-annotations-target="styleBtn"
+					aria-pressed="false"
+					title="加粗"
+				>B</button>
+				<button
+					type="button"
+					class="annotator--style-btn underline"
+					data-action="click->annotations#toggleStyle"
+					data-annotations-style-param="underline"
+					data-annotations-target="styleBtn"
+					aria-pressed="false"
+					title="实线下划线"
+				>U</button>
+				<button
+					type="button"
+					class="annotator--style-btn"
+					style="text-decoration: underline wavy;"
+					data-action="click->annotations#toggleStyle"
+					data-annotations-style-param="wavy"
+					data-annotations-target="styleBtn"
+					aria-pressed="false"
+					title="波浪线"
+				>U~</button>
+				<button
+					type="button"
+					class="annotator--style-btn"
+					style="text-decoration: underline dashed;"
+					data-action="click->annotations#toggleStyle"
+					data-annotations-style-param="dashed"
+					data-annotations-target="styleBtn"
+					aria-pressed="false"
+					title="虚线下划线"
+				>U-</button>
+				<span class="mx-1 text-gray-300">|</span>
+				for _, tc := range textColors {
+					<button
+						type="button"
+						class="annotator--text-color"
+						data-value={ tc[0] }
+						data-action="click->annotations#pickTextColor"
+						data-annotations-textcolor-param={ tc[0] }
+						data-annotations-target="textColorBtn"
+						aria-label={ tc[1] }
+						aria-pressed="false"
+						title={ tc[1] }
+					></button>
 				}
 			</div>
 			<div class="flex flex-col">
@@ -374,8 +437,13 @@ templ (c Components) imageModal() {
 				@Icon("o-close", WithIconSvgClass("w-8"))
 			</button>
 		</form>
-		<div>
+		<div class="relative flex flex-col items-center">
 			<img alt="" data-modal-images-target="img"/>
+			<div class="flex items-center gap-2 mt-3" data-modal-images-target="toolbar">
+				<button type="button" class="px-3 py-1.5 rounded-full text-xs font-medium bg-black/70 text-white hover:bg-black" data-action="click->modal-images#rotateLeft">↺ 左转 90°</button>
+				<button type="button" class="px-3 py-1.5 rounded-full text-xs font-medium bg-black/70 text-white hover:bg-black" data-action="click->modal-images#rotate180">⇅ 180°</button>
+				<button type="button" class="px-3 py-1.5 rounded-full text-xs font-medium bg-black/70 text-white hover:bg-black" data-action="click->modal-images#rotateRight">↻ 右转 90°</button>
+			</div>
 		</div>
 	</dialog>
 	<template data-modal-images-target="trigger">

@@ -19,8 +19,10 @@ import (
 
 type annotationUpdateForm struct {
 	forms.Form
-	Color forms.TextField `json:"color" validate:"trim required max_len:32"`
-	Note  forms.TextField `json:"note"  validate:"trim max_len:1024"`
+	Color     forms.TextField `json:"color"      validate:"trim required max_len:32"`
+	Style     forms.TextField `json:"style"      validate:"trim max_len:128"`
+	TextColor forms.TextField `json:"text_color" validate:"trim max_len:32"`
+	Note      forms.TextField `json:"note"       validate:"trim max_len:1024"`
 }
 
 type annotationForm struct {
@@ -30,6 +32,8 @@ type annotationForm struct {
 	EndSelector   forms.TextField    `json:"end_selector"   validate:"trim required max_len:256"`
 	EndOffset     forms.IntegerField `json:"end_offset"     validate:"required gte:0"`
 	Color         forms.TextField    `json:"color"          validate:"trim required max_len:32"`
+	Style         forms.TextField    `json:"style"          validate:"trim max_len:128"`
+	TextColor     forms.TextField    `json:"text_color"     validate:"trim max_len:32"`
 	Note          forms.TextField    `json:"note"           validate:"trim max_len:1024"`
 }
 
@@ -41,6 +45,8 @@ func (f *annotationForm) addToBookmark(bi *dataset.Bookmark) (*bookmarks.Bookmar
 		EndSelector:   f.EndSelector.Value(),
 		EndOffset:     f.EndOffset.Value(),
 		Color:         f.Color.Value(),
+		Style:         f.Style.Value(),
+		TextColor:     f.TextColor.Value(),
 		Created:       time.Now().UTC(),
 		Note:          f.Note.Value(),
 	}

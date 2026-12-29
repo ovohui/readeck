@@ -4,7 +4,7 @@
 
 @use "sass:math";
 
-$line-height: 1.5;
+$line-height: 1.85;
 
 @prose {
   line-height: $line-height;
@@ -31,35 +31,61 @@ $line-height: 1.5;
     }
 
     overflow-wrap: break-word;
+    letter-spacing: 0.015em;
+    font-feature-settings: "kern" 1, "liga" 1;
+    line-height: 1.85;
+    text-rendering: optimizeLegibility;
 
     h1 {
       @flow-block;
-      font-size: 1.8em;
+      font-size: 1.75em;
+      font-weight: 700;
+      line-height: 1.35;
+      margin-top: 1.6em;
+      margin-bottom: 0.7em;
+      letter-spacing: -0.01em;
     }
 
     h2 {
       @flow-block;
-      font-size: 1.6em;
+      font-size: 1.45em;
+      font-weight: 700;
+      line-height: 1.4;
+      margin-top: 1.8em;
+      margin-bottom: 0.65em;
+      padding-bottom: 0.25em;
+      border-bottom: 1px solid rgba(128, 128, 128, 0.16);
     }
 
     h3 {
       @flow-block;
-      font-size: 1.4em;
+      font-size: 1.22em;
+      font-weight: 600;
+      line-height: 1.45;
+      margin-top: 1.5em;
+      margin-bottom: 0.55em;
     }
 
     h4 {
       @flow-block;
-      font-size: 1.2em;
+      font-size: 1.08em;
+      font-weight: 600;
+      line-height: 1.5;
+      margin-top: 1.3em;
+      margin-bottom: 0.5em;
     }
 
     h5 {
       @flow-block;
       font-size: 1em;
+      font-weight: 600;
     }
 
     h6 {
       @flow-block;
       font-size: 0.9em;
+      font-weight: 600;
+      opacity: 0.85;
     }
 
     p,
@@ -70,6 +96,7 @@ $line-height: 1.5;
     hr {
       @flow-block;
       padding: 0;
+      margin-bottom: 1.35em;
     }
 
     strong,
@@ -138,10 +165,11 @@ $line-height: 1.5;
     }
 
     blockquote {
-      padding: $line-height * 1em;
-      padding: calc(var(--prose-lh) * 1em);
+      padding: 0.95em 1.2em;
       background: var(--color-blockquote-bg);
-      border-left: 5px solid theme("colors.gray.300");
+      border-left: 3.5px solid #d7191a;
+      border-radius: 0 8px 8px 0;
+      opacity: 0.92;
 
       *:last-child {
         margin-bottom: 0;
@@ -197,22 +225,27 @@ $line-height: 1.5;
     }
 
     img,
-    figure {
+    figure,
+    video {
       max-width: 100%;
     }
 
-    img {
-      @apply rounded;
-      margin-bottom: $line-height * 0.5em;
+    img,
+    video {
+      @apply rounded-lg;
+      margin-bottom: 0.65em;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
     }
 
     figure {
-      display: inline-block;
+      display: block;
       width: auto;
       margin-left: auto;
       margin-right: auto;
+      text-align: center;
 
       img,
+      video,
       svg,
       pre {
         display: block;
@@ -221,7 +254,31 @@ $line-height: 1.5;
 
       figcaption {
         @vertical-flow;
-        font-size: 0.9em;
+        font-size: 0.85em;
+        color: #7c7c80;
+        margin-top: 0.55em;
+        text-align: center;
+      }
+
+      &.xhs-live {
+        position: relative;
+        display: inline-block;
+
+        &::after {
+          content: "LIVE";
+          position: absolute;
+          top: 10px;
+          left: 10px;
+          padding: 2px 7px;
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.06em;
+          color: #fff;
+          background: rgba(0, 0, 0, 0.58);
+          border-radius: 999px;
+          backdrop-filter: blur(8px);
+          pointer-events: none;
+        }
       }
 
       &:has(img) p {
@@ -229,6 +286,30 @@ $line-height: 1.5;
       }
 
       *:last-child {
+        margin-bottom: 0;
+      }
+    }
+
+    .x-thread {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25em;
+    }
+
+    .x-tweet {
+      padding: 1.15em 1.25em;
+      border-radius: 14px;
+      border: 1px solid rgba(128, 128, 128, 0.18);
+      background: var(--color-blockquote-bg);
+
+      .x-tweet-meta {
+        font-size: 0.86em;
+        font-weight: 600;
+        opacity: 0.72;
+        margin-bottom: 0.65em;
+      }
+
+      p:last-child {
         margin-bottom: 0;
       }
     }

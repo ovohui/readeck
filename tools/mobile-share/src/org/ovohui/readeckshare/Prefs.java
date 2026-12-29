@@ -3,11 +3,12 @@ package org.ovohui.readeckshare;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 
 /** Settings shared by the unified Readeck app and its share receiver. */
 final class Prefs {
     static final String DEFAULT_SERVER = "https://myreadeck.zh.ovohui.com:15351";
-    static final String APP_VERSION = "V1.1.2";
+    static final String APP_VERSION = "V1.1.4";
 
     private Prefs() {
     }
@@ -34,20 +35,35 @@ final class Prefs {
         sp(ctx).edit().putString("token", v == null ? "" : v.trim()).apply();
     }
 
-    static boolean desktopUA(Context ctx) {
-        return sp(ctx).getBoolean("desktopUA", true);
+    /** "light", "dark", or "system" */
+    static String themeMode(Context ctx) {
+        String v = sp(ctx).getString("themeMode", "system");
+        if (!"light".equals(v) && !"dark".equals(v) && !"system".equals(v)) {
+            return "system";
+        }
+        return v;
     }
 
-    static void setDesktopUA(Context ctx, boolean v) {
-        sp(ctx).edit().putBoolean("desktopUA", v).apply();
+    static void setThemeMode(Context ctx, String mode) {
+        sp(ctx).edit().putString("themeMode", mode).apply();
     }
 
-    static int settleMs(Context ctx) {
-        return sp(ctx).getInt("settleMs", 2000);
+    static boolean isDark(Context ctx) {
+        String m = themeMode(ctx);
+        if ("dark".equals(m)) return true;
+        if ("light".equals(m)) return false;
+        int mask = ctx.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        return mask == Configuration.UI_MODE_NIGHT_YES;
     }
 
-    static void setSettleMs(Context ctx, int v) {
-        sp(ctx).edit().putInt("settleMs", v).apply();
+    /** "grid" (icons) or "detail" (list) */
+    static String folderViewMode(Context ctx) {
+        String v = sp(ctx).getString("folderViewMode", "grid");
+        return "detail".equals(v) ? "detail" : "grid";
+    }
+
+    static void setFolderViewMode(Context ctx, String mode) {
+        sp(ctx).edit().putString("folderViewMode", "detail".equals(mode) ? "detail" : "grid").apply();
     }
 
     static long lastCookieSyncMs(Context ctx) {

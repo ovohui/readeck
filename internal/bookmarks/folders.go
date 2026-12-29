@@ -17,12 +17,13 @@ import (
 
 // Folder is one node in the user's folder tree.
 type Folder struct {
-	ID           int       `db:"id"       goqu:"skipinsert"`
+	ID           int       `db:"id"            goqu:"skipinsert"`
 	UserID       int       `db:"user_id"`
 	ParentID     *int      `db:"parent_id"`
 	Name         string    `db:"name"`
+	CoverURL     string    `db:"cover_url"     json:"cover_url"`
 	PasswordHash string    `db:"password_hash" json:"-"`
-	IsLocked     bool      `db:"is_locked" json:"is_locked"`
+	IsLocked     bool      `db:"is_locked"     json:"is_locked"`
 	Created      time.Time `db:"created"`
 	Updated      time.Time `db:"updated"`
 }
@@ -110,9 +111,18 @@ func (m *FolderManager) GetOne(userID, id int) (*Folder, error) {
 
 // Create adds a folder, optionally under a parent.
 func (m *FolderManager) Create(userID int, parentID *int, name string) (*Folder, error) {
+	return m.CreateFull(userID, parentID, name, "")
+}
+
+// CreateFull adds a folder with an optional custom cover URL.
+func (m *FolderManager) CreateFull(userID int, parentID *int, name, coverURL string) (*Folder, error) {
 	name = strings.TrimSpace(name)
+	coverURL = strings.TrimSpace(coverURL)
 	if name == "" || len([]rune(name)) > 128 {
 		return nil, errors.New("invalid folder name")
+	}
+	if len(coverURL) > 1024 {
+		return nil, errors.New("cover url too long")
 	}
 	if parentID != nil {
 		if _, err := m.GetOne(userID, *parentID); err != nil {
@@ -124,6 +134,7 @@ func (m *FolderManager) Create(userID int, parentID *int, name string) (*Folder,
 		UserID:   userID,
 		ParentID: parentID,
 		Name:     name,
+		CoverURL: coverURL,
 		Created:  now,
 		Updated:  now,
 	}
@@ -133,6 +144,22 @@ func (m *FolderManager) Create(userID int, parentID *int, name string) (*Folder,
 	}
 	f.ID = id
 	return f, nil
+}
+
+// SetCover updates a folder's custom cover URL (empty string clears it).
+func (m *FolderManager) SetCover(userID, id int, coverURL string) error {
+	coverURL = strings.TrimSpace(coverURL)
+	if len(coverURL) > 1024 {
+		return errors.New("cover url too long")
+	}
+	if _, err := m.GetOne(userID, id); err != nil {
+		return err
+	}
+	_, err := db.Q().Update(db.TableFolder).Prepared(true).
+		Set(goqu.Record{"cover_url": coverURL, "updated": time.Now().UTC()}).
+		Where(goqu.C("user_id").Eq(userID), goqu.C("id").Eq(id)).
+		Executor().Exec()
+	return err
 }
 
 // Rename changes a folder's name.
@@ -318,4 +345,32 @@ func (m *FolderManager) SetBookmarkFolder(userID, bookmarkID int, folderID *int)
 		Where(goqu.C("user_id").Eq(userID), goqu.C("id").Eq(bookmarkID)).
 		Executor().Exec()
 	return err
+}
+
+// AssignBookmarks moves multiple bookmarks (by UID) into folderID (nil moves them to root).
+func (m *FolderManager) AssignBookmarks(userID int, folderID *int, uids []string) (int, error) {
+	if folderID != nil {
+		if _, err := m.GetOne(userID, *folderID); err != nil {
+			return 0, err
+		}
+	}
+	clean := make([]string, 0, len(uids))
+	for _, u := range uids {
+		u = strings.TrimSpace(u)
+		if u != "" {
+			clean = append(clean, u)
+		}
+	}
+	if len(clean) == 0 {
+		return 0, nil
+	}
+	res, err := db.Q().Update(db.TableBookmark).Prepared(true).
+		Set(goqu.Record{"folder_id": folderID, "updated": time.Now().UTC()}).
+		Where(goqu.C("user_id").Eq(userID), goqu.C("uid").In(clean)).
+		Executor().Exec()
+	if err != nil {
+		return 0, err
+	}
+	n, _ := res.RowsAffected()
+	return int(n), nil
 }

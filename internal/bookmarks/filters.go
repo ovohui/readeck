@@ -197,7 +197,9 @@ func (f Filters) ToSelectDataSet(ds *goqu.SelectDataset) *goqu.SelectDataset {
 
 	// folder filter
 	if f.Folder != "" {
-		if id, err := strconv.Atoi(f.Folder); err == nil {
+		if f.Folder == "root" || f.Folder == "0" {
+			ds = ds.Where(goqu.C("folder_id").Table("b").IsNull())
+		} else if id, err := strconv.Atoi(f.Folder); err == nil && id > 0 {
 			ds = ds.Where(goqu.C("folder_id").Table("b").Eq(id))
 		}
 	}

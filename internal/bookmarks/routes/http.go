@@ -129,11 +129,30 @@ func newAPIRouter() *apiRouter {
 		r.Get("/@complete", api.autocompleteHelper)
 	})
 
+	// Folder API (single /folders subrouter so GET and POST/PATCH/DELETE coexist without 405)
+	r.Route("/folders", func(r chi.Router) {
+		r.With(server.WithPermission("api:bookmarks", "read")).Get("/", api.folderListJSON)
+		r.With(server.WithPermission("api:bookmarks", "write")).Group(func(r chi.Router) {
+			r.Post("/", api.folderCreateJSON)
+			r.Patch("/{id:[0-9]+}", api.folderUpdateJSON)
+			r.Post("/{id:[0-9]+}/update", api.folderUpdateJSON)
+			r.Post("/{id:[0-9]+}/rename", api.folderRenameJSON)
+			r.Post("/{id:[0-9]+}/cover", api.folderCoverJSON)
+			r.Post("/{id:[0-9]+}/bookmarks", api.folderAssignBookmarksJSON)
+			r.Post("/{id:[0-9]+}/lock", api.folderLockJSON)
+			r.Post("/{id:[0-9]+}/unlock", api.folderUnlockJSON)
+			r.Post("/{id:[0-9]+}/relock", api.folderRelockJSON)
+			r.Post("/{id:[0-9]+}/clear-lock", api.folderClearLockJSON)
+			r.Delete("/{id:[0-9]+}", api.folderDeleteJSON)
+		})
+	})
+
 	r.With(server.WithPermission("api:bookmarks", "write")).Group(func(r chi.Router) {
 		r.Post("/", api.bookmarkCreate)
 		r.With(api.withBookmark).Group(func(r chi.Router) {
 			r.Patch("/{uid:[a-zA-Z0-9]{18,22}}", api.bookmarkUpdate)
 			r.Delete("/{uid:[a-zA-Z0-9]{18,22}}", api.bookmarkDelete)
+			r.Post("/{uid:[a-zA-Z0-9]{18,22}}/refetch", api.bookmarkRefetch)
 			r.Post("/{uid:[a-zA-Z0-9]{18,22}}/annotations", api.annotationCreate)
 			r.Patch("/{uid:[a-zA-Z0-9]{18,22}}/annotations/{id:[a-zA-Z0-9]{18,22}}", api.annotationUpdate)
 			r.Delete("/{uid:[a-zA-Z0-9]{18,22}}/annotations/{id:[a-zA-Z0-9]{18,22}}", api.annotationDelete)
@@ -225,6 +244,11 @@ func newViewsRouter(api *apiRouter) *viewsRouter {
 			r.With(api.withAnnotationList).Route("/highlights", func(r chi.Router) {
 				r.Get("/", h.annotationList)
 			})
+			r.Get("/shares", h.shareList)
+			r.Get("/adapters", h.adapterList)
+			r.Get("/adapters/template", h.adapterTemplate)
+			r.Get("/storage", h.storageView)
+			r.Get("/settings/domain", h.domainSettingsView)
 
 			// Same logic as the /labels API route.
 			r.Get("/labels", func(w http.ResponseWriter, r *http.Request) {
@@ -251,8 +275,20 @@ func newViewsRouter(api *apiRouter) *viewsRouter {
 			r.Post("/folders/unlock", h.folderUnlock)
 			r.Post("/folders/lock/remove", h.folderClearLock)
 			r.Post("/folders/relock", h.folderRelock)
+			r.Post("/shares/revoke", h.shareRevoke)
+			r.Post("/shares/delete", h.shareDelete)
+			r.Post("/adapters/save", h.adapterSave)
+			r.Post("/adapters/toggle", h.adapterToggle)
+			r.Post("/adapters/delete", h.adapterDelete)
+			r.Post("/adapters/reload", h.adapterReload)
+			r.Post("/storage/clean", h.storageClean)
+			r.Post("/storage/refetch-covers", h.refetchMissingCovers)
+			r.Post("/settings/domain", h.domainSettingsSave)
 			r.With(api.withBookmarkList).Post("/ai/ask", h.aiList)
 			r.With(api.withBookmark).Group(func(r chi.Router) {
+				r.Post("/{uid:[a-zA-Z0-9]{18,22}}/share/managed", h.shareCreateManaged)
+				r.Post("/{uid:[a-zA-Z0-9]{18,22}}/rotate", h.bookmarkRotate)
+				r.Post("/{uid:[a-zA-Z0-9]{18,22}}/refetch", h.bookmarkRefetch)
 				r.Get("/{uid:[a-zA-Z0-9]{18,22}}/update", h.bookmarkUpdate)
 				r.Post("/{uid:[a-zA-Z0-9]{18,22}}/update", h.bookmarkUpdate)
 				r.Get("/{uid:[a-zA-Z0-9]{18,22}}/cover", h.bookmarkCover)
@@ -318,6 +354,7 @@ func newSharedViewsRouter(api *apiRouter) *publicViewsRouter {
 	r.Use(server.WithCustomErrorComponent(converter.PublicViews{}.Error))
 
 	r.Get("/{id:[a-zA-Z0-9_-]+}", h.get)
+	r.Post("/{id:[a-zA-Z0-9_-]+}", h.get)
 	return h
 }
 

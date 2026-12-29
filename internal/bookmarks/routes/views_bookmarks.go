@@ -14,6 +14,7 @@ import (
 	"os"
 	"slices"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/doug-martin/goqu/v9"
@@ -526,7 +527,50 @@ func (h *publicViewsRouter) get(w http.ResponseWriter, r *http.Request) {
 
 	var item *dataset.Bookmark
 	var user *users.User
-	expired := expires.Before(time.Now().UTC())
+	now := time.Now().UTC()
+	expired := expires.Before(now)
+	if rec, ok := bookmarks.Shares.Get(data); ok {
+		if rec.Revoked || rec.IsExpired(now) {
+			server.Status(w, r, http.StatusGone)
+			return
+		}
+		if rec.AccessCode != "" {
+			cookieName := sharePassCookieName(data)
+			expected := sharePassCookieValue(data, rec.AccessCode)
+			c, cErr := r.Cookie(cookieName)
+			authed := cErr == nil && c.Value == expected
+			errMsg := ""
+			if !authed && r.Method == http.MethodPost {
+				_ = r.ParseForm()
+				input := strings.TrimSpace(r.FormValue("access_code"))
+				if strings.EqualFold(input, rec.AccessCode) {
+					http.SetCookie(w, &http.Cookie{
+						Name:     cookieName,
+						Value:    expected,
+						Path:     "/",
+						HttpOnly: true,
+						SameSite: http.SameSiteLaxMode,
+						MaxAge:   86400,
+					})
+					authed = true
+				} else {
+					errMsg = "访问码不正确，请重试。"
+				}
+			}
+			if !authed {
+				w.Header().Set("Content-Type", "text/html; charset=utf-8")
+				w.WriteHeader(http.StatusOK)
+				errHTML := ""
+				if errMsg != "" {
+					errHTML = `<p style="color:#d7191a;font-size:13px;margin:0 0 12px;">` + errMsg + `</p>`
+				}
+				_, _ = w.Write([]byte(`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>输入访问码</title><style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f2f2f7;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:16px}.card{background:#fff;border-radius:16px;padding:28px 24px;width:100%;max-width:340px;box-shadow:0 8px 30px rgba(0,0,0,.08);text-align:center}h1{font-size:18px;margin:0 0 8px;color:#111}p{font-size:13px;color:#666;margin:0 0 18px}input{width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid #d1d1d6;border-radius:10px;font-size:16px;text-align:center;letter-spacing:.2em;margin-bottom:14px}button{width:100%;padding:12px;border:0;border-radius:10px;background:#007aff;color:#fff;font-size:15px;font-weight:600;cursor:pointer}</style></head><body><form class="card" method="post"><h1>该分享已加密</h1><p>请输入访问码以查看书签内容</p>` + errHTML + `<input type="text" name="access_code" placeholder="输入访问码" autofocus required><button type="submit">提取查看</button></form></body></html>`))
+				return
+			}
+		}
+		bookmarks.Shares.IncrementViews(data)
+		expired = false
+	}
 	if expired {
 		server.Status(w, r, http.StatusGone)
 		return

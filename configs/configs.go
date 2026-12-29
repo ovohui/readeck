@@ -27,7 +27,7 @@ import (
 )
 
 var (
-	version      = "dev"
+	version      = "V1.1.4"
 	buildTimeStr string
 	buildTime    time.Time
 	startTime    = time.Now().UTC()

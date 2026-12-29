@@ -128,15 +128,17 @@ templ (v Views) bookmarkInfo(item *dataset.Bookmark, html io.Reader) {
 						</a>
 						if item.HasArticle {
 							if HasPermission(ctx, "bookmarks", "write") {
-								<a
-									href={ URL(ctx, "/bookmarks", item.UID, "content") }
+								<button
+									type="button"
 									title={ L(ctx).Gettext("Edit the article content") }
-									data-turbo="false"
 									class="fullscreen:hidden"
+									data-controller="inline-editor"
+									data-inline-editor-save-url-value={ URL(ctx, "/bookmarks", item.UID, "content") }
+									data-action="click->inline-editor#toggle"
 								>
 									@Icon("o-note", WithIconClass("inline-block"), WithIconSvgClass("w-6 h-6"))
 									<span class="sr-only">{ L(ctx).Gettext("Edit the article content") }</span>
-								</a>
+								</button>
 							}
 							@ReaderControlComponent{}.controls()
 						}
@@ -592,8 +594,41 @@ templ (c Components) shareByLink(link dataset.SharedLink) {
 				href={ URL(ctx, "/bookmarks", link.ID, "/share/link?with_notes="+strconv.Itoa(arg)) }
 			>{ linkText } </a>
 		</p>
+		<hr class="my-4 border-gray-200"/>
+		<form method="post" action={ URL(ctx, "/bookmarks", link.ID, "share/managed") } data-turbo="false" class="space-y-3 bg-gray-50 p-3 rounded-lg border border-gray-200">
+			<p class="font-semibold text-sm">创建受管分享（加入分享汇总管理）</p>
+			<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+				<label class="text-xs text-gray-600">
+					有效期
+					<select name="duration" class="form-select w-full mt-1 text-sm">
+						<option value="1d">1 天</option>
+						<option value="7d" selected>7 天</option>
+						<option value="30d">30 天</option>
+						<option value="1h">1 小时</option>
+						<option value="forever">永久有效</option>
+					</select>
+				</label>
+				<label class="text-xs text-gray-600">
+					访问码
+					<select name="access_mode" class="form-select w-full mt-1 text-sm">
+						<option value="none">无需访问码</option>
+						<option value="random">自动生成 4 位随机码</option>
+						<option value="custom">自定义访问码</option>
+					</select>
+				</label>
+			</div>
+			<input type="text" name="access_code" maxlength="16" placeholder="若选自定义访问码，请在此输入" class="form-input w-full text-sm"/>
+			<label class="flex items-center gap-2 text-xs cursor-pointer">
+				<input type="checkbox" name="with_notes" value="1" class="form-checkbox"/>
+				<span>同时分享高亮与笔记</span>
+			</label>
+			<div class="flex flex-wrap items-center gap-2">
+				<button type="submit" class="btn btn-primary py-1.5 px-3 text-sm rounded-lg">创建并管理</button>
+				<a href={ URL(ctx, "/bookmarks/shares") } data-turbo="false" class="btn-outlined btn-primary py-1.5 px-3 text-sm rounded-lg">查看全部已分享</a>
+			</div>
+		</form>
 		<div
-			class={ templ.KV("btn-block", !turbo) }
+			class={ templ.KV("btn-block", !turbo), "mt-3" }
 			data-controller="clipboard"
 		>
 			<input class="hidden" type="text" value={ link.URL } data-clipboard-target="content"/>

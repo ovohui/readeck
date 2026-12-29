@@ -59,6 +59,7 @@ CREATE TABLE IF NOT EXISTS folder (
     user_id   integer  NOT NULL,
     parent_id integer  NULL,
     name          text     NOT NULL,
+    cover_url     text     NOT NULL DEFAULT '',
     password_hash text     NOT NULL DEFAULT '',
     is_locked     integer  NOT NULL DEFAULT 0,
     created       datetime NOT NULL,

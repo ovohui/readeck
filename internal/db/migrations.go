@@ -110,4 +110,5 @@ var migrationList = []migrationEntry{
 	newMigrationEntry(29, "bookmark_note", applyMigrationFile("29_bookmark_note.sql")),
 	newMigrationEntry(30, "folders", applyMigrationFile("30_folder.sql")),
 	newMigrationEntry(31, "folder_lock", applyMigrationFile("31_folder_lock.sql")),
+	newMigrationEntry(32, "folder_cover", applyMigrationFile("32_folder_cover.sql")),
 }

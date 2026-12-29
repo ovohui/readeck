@@ -13,13 +13,18 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
- * Readeck API calls for OAuth device login, bookmark upload, and Site Cookies sync.
+ * Readeck API calls for OAuth device login, native bookmark list/actions,
+ * extension-style HTML capture uploads, and bidirectional Site Cookies sync.
  */
 final class Api {
     static final String SCOPE = "bookmarks:read bookmarks:write profile:read";
+    private static final Pattern URL_PATTERN = Pattern.compile("https?://[^\\s\\u3000\"'<>()（）【】]+");
 
     static final class ApiException extends Exception {
         final int status;
@@ -53,6 +58,19 @@ final class Api {
             b = b.substring(0, b.length() - 1);
         }
         return b;
+    }
+
+    static String extractFirstUrl(String text) {
+        if (text == null || text.isEmpty()) return "";
+        Matcher m = URL_PATTERN.matcher(text);
+        if (m.find()) {
+            String u = m.group();
+            while (u.endsWith(".") || u.endsWith(",") || u.endsWith(";") || u.endsWith("!") || u.endsWith("！")) {
+                u = u.substring(0, u.length() - 1);
+            }
+            return u;
+        }
+        return "";
     }
 
     private static String callRaw(String method, String url, byte[] rawPayload, String contentType,
@@ -173,11 +191,157 @@ final class Api {
         return call("GET", base + "/api/profile", null, token, 20000);
     }
 
-    /**
-     * Fetches Site Cookies from the Readeck server (admin token) and injects them
-     * into Android's CookieManager so WebView captures carry authenticated sessions
-     * for Xiaohongshu, Zhihu, Bilibili, Tieba, Douyin, Xiaoheihe, etc.
-     */
+    static JSONArray listBookmarks(String base, String token, String filter, String search, int limit)
+            throws IOException, ApiException {
+        StringBuilder url = new StringBuilder(base).append("/api/bookmarks?limit=").append(limit);
+        if (search != null && !search.trim().isEmpty()) {
+            url.append("&search=").append(URLEncoder.encode(search.trim(), "UTF-8"));
+        }
+        if ("unread".equals(filter)) {
+            url.append("&is_archived=false");
+        } else if ("favorites".equals(filter)) {
+            url.append("&is_marked=true");
+        } else if ("archives".equals(filter)) {
+            url.append("&is_archived=true");
+        } else if ("article".equals(filter) || "video".equals(filter) || "photo".equals(filter)) {
+            url.append("&type=").append(filter);
+        }
+        String raw = callRaw("GET", url.toString(), null, null, token, 20000);
+        if (raw == null || raw.isEmpty()) return new JSONArray();
+        try {
+            return new JSONArray(raw);
+        } catch (Exception e) {
+            try {
+                JSONObject obj = new JSONObject(raw);
+                return obj.optJSONArray("items") != null ? obj.optJSONArray("items") : new JSONArray();
+            } catch (Exception ignored) {
+                return new JSONArray();
+            }
+        }
+    }
+
+    static JSONArray listBookmarksByFolder(String base, String token, int folderId, int limit)
+            throws IOException, ApiException {
+        String fParam = folderId <= 0 ? "root" : String.valueOf(folderId);
+        String url = base + "/api/bookmarks?limit=" + limit + "&folder=" + fParam;
+        String raw = callRaw("GET", url, null, null, token, 20000);
+        if (raw == null || raw.isEmpty()) return new JSONArray();
+        try {
+            return new JSONArray(raw);
+        } catch (Exception e) {
+            try {
+                JSONObject obj = new JSONObject(raw);
+                return obj.optJSONArray("items") != null ? obj.optJSONArray("items") : new JSONArray();
+            } catch (Exception ignored) {
+                return new JSONArray();
+            }
+        }
+    }
+
+    static JSONArray listFolders(String base, String token) throws IOException, ApiException {
+        String raw = callRaw("GET", base + "/api/bookmarks/folders", null, null, token, 20000);
+        if (raw == null || raw.isEmpty()) return new JSONArray();
+        try {
+            return new JSONArray(raw);
+        } catch (Exception e) {
+            return new JSONArray();
+        }
+    }
+
+    static void createFolder(String base, String token, String name, int parentId)
+            throws IOException, ApiException {
+        createFolderFull(base, token, name, parentId, "", "");
+    }
+
+    static void createFolderFull(String base, String token, String name, int parentId, String coverUrl, String password)
+            throws IOException, ApiException {
+        JSONObject body = new JSONObject();
+        try {
+            body.put("name", name);
+            if (parentId > 0) body.put("parent_id", parentId);
+            if (coverUrl != null && !coverUrl.trim().isEmpty()) body.put("cover_url", coverUrl.trim());
+            if (password != null && !password.trim().isEmpty()) body.put("password", password.trim());
+        } catch (Exception e) {
+            throw new IOException(e);
+        }
+        callRaw("POST", base + "/api/bookmarks/folders",
+                body.toString().getBytes(StandardCharsets.UTF_8),
+                "application/json", token, 20000);
+    }
+
+    static void updateFolder(String base, String token, int id, String name, String coverUrl,
+                             String lockAction, String password) throws IOException, ApiException {
+        JSONObject body = new JSONObject();
+        try {
+            if (name != null) body.put("name", name);
+            if (coverUrl != null) body.put("cover_url", coverUrl);
+            if (lockAction != null && !lockAction.isEmpty()) body.put("lock_action", lockAction);
+            if (password != null && !password.isEmpty()) {
+                body.put("password", password);
+                body.put("current_password", password);
+            }
+        } catch (Exception e) {
+            throw new IOException(e);
+        }
+        callRaw("POST", base + "/api/bookmarks/folders/" + id + "/update",
+                body.toString().getBytes(StandardCharsets.UTF_8),
+                "application/json", token, 20000);
+    }
+
+    static void assignBookmarksToFolder(String base, String token, int folderId, java.util.List<String> bookmarkIds)
+            throws IOException, ApiException {
+        JSONObject body = new JSONObject();
+        try {
+            JSONArray arr = new JSONArray();
+            for (String id : bookmarkIds) arr.put(id);
+            body.put("bookmark_ids", arr);
+        } catch (Exception e) {
+            throw new IOException(e);
+        }
+        callRaw("POST", base + "/api/bookmarks/folders/" + Math.max(0, folderId) + "/bookmarks",
+                body.toString().getBytes(StandardCharsets.UTF_8),
+                "application/json", token, 20000);
+    }
+
+    static void renameFolder(String base, String token, int id, String name)
+            throws IOException, ApiException {
+        JSONObject body = new JSONObject();
+        try { body.put("name", name); } catch (Exception e) { throw new IOException(e); }
+        callRaw("POST", base + "/api/bookmarks/folders/" + id + "/rename",
+                body.toString().getBytes(StandardCharsets.UTF_8),
+                "application/json", token, 20000);
+    }
+
+    static void folderPasswordAction(String base, String token, int id, String action, String password)
+            throws IOException, ApiException {
+        JSONObject body = new JSONObject();
+        try { body.put("password", password == null ? "" : password); } catch (Exception e) { throw new IOException(e); }
+        callRaw("POST", base + "/api/bookmarks/folders/" + id + "/" + action,
+                body.toString().getBytes(StandardCharsets.UTF_8),
+                "application/json", token, 20000);
+    }
+
+    static void deleteFolder(String base, String token, int id) throws IOException, ApiException {
+        callRaw("DELETE", base + "/api/bookmarks/folders/" + id, null, null, token, 20000);
+    }
+
+    static void refetchBookmark(String base, String token, String uid) throws IOException, ApiException {
+        callRaw("POST", base + "/api/bookmarks/" + uid + "/refetch", new byte[0],
+                "application/json", token, 20000);
+    }
+
+    static void updateBookmark(String base, String token, String uid, JSONObject patch)
+            throws IOException, ApiException {
+        callRaw("PATCH", base + "/api/bookmarks/" + uid,
+                patch.toString().getBytes(StandardCharsets.UTF_8),
+                "application/json", token, 20000);
+    }
+
+    static void deleteBookmark(String base, String token, String uid)
+            throws IOException, ApiException {
+        callRaw("DELETE", base + "/api/bookmarks/" + uid, null, null, token, 20000);
+    }
+
     static int syncSiteCookies(Context ctx, String base, String token) throws IOException, ApiException {
         if (token == null || token.isEmpty()) {
             return 0;
@@ -218,10 +382,20 @@ final class Api {
         return syncedDomains;
     }
 
-    /**
-     * Uploads a bookmark using multipart/form-data when HTML is present to avoid
-     * JSON string-escaping overhead on large pages.
-     */
+    static void pushSiteCookie(String base, String token, String domain, String cookies)
+            throws IOException, ApiException {
+        JSONObject body = new JSONObject();
+        try {
+            body.put("domain", domain);
+            body.put("cookies", cookies);
+        } catch (Exception e) {
+            throw new IOException(e);
+        }
+        callRaw("POST", base + "/api/sitecookies",
+                body.toString().getBytes(StandardCharsets.UTF_8),
+                "application/json", token, 20000);
+    }
+
     static void createBookmark(String base, String token, String url, String title, String html)
             throws IOException, ApiException {
         if (html == null || html.isEmpty()) {

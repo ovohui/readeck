@@ -422,6 +422,12 @@ func (api *apiRouter) annotationUpdate(w http.ResponseWriter, r *http.Request) {
 
 	annotation := b.Annotations.Get(id)
 	annotation.Color = f.Color.Value()
+	if f.Style.IsBound() {
+		annotation.Style = f.Style.Value()
+	}
+	if f.TextColor.IsBound() {
+		annotation.TextColor = f.TextColor.Value()
+	}
 	if f.Note.IsBound() {
 		annotation.Note = f.Note.Value()
 	}
@@ -670,6 +676,9 @@ func (api *apiRouter) withBookmarkListSelectDataset(next http.Handler) http.Hand
 		} else {
 			filters := filterForm.toFilters()
 			filters.Folder = r.URL.Query().Get("folder")
+			if filters.Folder == "" {
+				filters.Folder = r.URL.Query().Get("folder_id")
+			}
 			ds = filters.ToSelectDataSet(ds)
 		}
 

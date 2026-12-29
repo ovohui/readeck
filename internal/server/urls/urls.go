@@ -72,6 +72,12 @@ func absoluteURL(ref *url.URL, parts ...string) *url.URL {
 
 	cur := &url.URL{}
 	*cur = *ref
+	if pb := PublicBaseURL(); pb != "" {
+		if pu, err := url.Parse(pb); err == nil && pu.Scheme != "" && pu.Host != "" {
+			cur.Scheme = pu.Scheme
+			cur.Host = pu.Host
+		}
+	}
 
 	p, _ := url.Parse(pathName) // Never let a full URL pass in the parts
 	// Only one part with scheme and host, stop here

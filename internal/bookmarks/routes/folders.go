@@ -169,12 +169,13 @@ func folderUnlocked(ctx context.Context, id int) bool {
 	if u == nil {
 		return false
 	}
-	sess := server.GetSessionFromContext(ctx)
-	if sess == nil {
-		return false
-	}
 	unlocked := map[int]bool{}
-	for _, x := range sess.Payload.UnlockedFolders {
+	if sess := server.GetSessionFromContext(ctx); sess != nil {
+		for _, x := range sess.Payload.UnlockedFolders {
+			unlocked[x] = true
+		}
+	}
+	for _, x := range apiUnlockedIDs(u.ID) {
 		unlocked[x] = true
 	}
 	folders, err := bookmarks.Folders.List(u.ID)
@@ -204,12 +205,15 @@ func folderSelected(b *bookmarks.Bookmark, id int) bool {
 
 func unlockedFolderSet(r *http.Request) map[int]bool {
 	res := map[int]bool{}
-	sess := server.GetSession(r)
-	if sess == nil {
-		return res
+	if sess := server.GetSession(r); sess != nil {
+		for _, id := range sess.Payload.UnlockedFolders {
+			res[id] = true
+		}
 	}
-	for _, id := range sess.Payload.UnlockedFolders {
-		res[id] = true
+	if u := auth.GetUser(r.Context()); u != nil {
+		for _, id := range apiUnlockedIDs(u.ID) {
+			res[id] = true
+		}
 	}
 	return res
 }
@@ -223,8 +227,9 @@ func blockedFolderIDs(r *http.Request) []int {
 	}
 	var unlocked []int
 	if sess := server.GetSession(r); sess != nil {
-		unlocked = sess.Payload.UnlockedFolders
+		unlocked = append(unlocked, sess.Payload.UnlockedFolders...)
 	}
+	unlocked = append(unlocked, apiUnlockedIDs(u.ID)...)
 	return bookmarks.Folders.BlockedIDs(u.ID, unlocked)
 }
 

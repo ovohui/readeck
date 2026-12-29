@@ -1,0 +1,113 @@
+// SPDX-FileCopyrightText: © 2026 Readeck custom build
+//
+// SPDX-License-Identifier: AGPL-3.0-only
+
+package routes
+
+import (
+	"time"
+
+	"codeberg.org/readeck/readeck/internal/bookmarks"
+	"codeberg.org/readeck/readeck/internal/profile"
+
+	. "codeberg.org/readeck/readeck/components"
+)
+
+templ (v Views) shareList(items []*bookmarks.ShareRecord) {
+	{{
+		title := "分享管理"
+		now := time.Now().UTC()
+	}}
+	@PageStd(title, WithSideMenu(profile.Views{}.Menu())) {
+		<div class="max-w-5xl mx-auto">
+			<div class="flex items-center justify-between gap-4 mb-4">
+				<div>
+					<h1 class="title text-h2 m-0">{ title }</h1>
+					<p class="text-sm text-gray-600 mt-1">汇总查看所有已分享的书签链接，支持设置有效期、随机/自定义访问码与随时取消分享。</p>
+				</div>
+			</div>
+			if len(items) == 0 {
+				<div class="my-6 p-6 rounded-xl border border-gray-200 bg-gray-50 text-center text-gray-600">
+					<p class="font-semibold mb-1">暂无分享记录</p>
+					<p class="text-sm">打开任意书签后，点击“分享链接”即可生成带有效期和访问码的分享链接，并自动汇总到此页面。</p>
+				</div>
+			} else {
+				<div class="overflow-x-auto rounded-xl border border-gray-200 bg-white">
+					<table class="w-full text-sm text-left border-collapse">
+						<thead>
+							<tr class="border-b border-gray-200 bg-gray-50 text-gray-600">
+								<th class="py-3 px-4 font-semibold">书签标题</th>
+								<th class="py-3 px-3 font-semibold">状态</th>
+								<th class="py-3 px-3 font-semibold">访问码</th>
+								<th class="py-3 px-3 font-semibold">有效期</th>
+								<th class="py-3 px-3 font-semibold">浏览</th>
+								<th class="py-3 px-4 font-semibold text-right">操作</th>
+							</tr>
+						</thead>
+						<tbody>
+							for _, item := range items {
+								{{ status := item.Status(now) }}
+								<tr class="border-b border-gray-100 last:border-b-0 hover:bg-gray-50">
+									<td class="py-3 px-4 max-w-xs">
+										<a class="font-medium text-primary hover:underline block truncate" href={ URL(ctx, "/bookmarks", item.BookmarkUID) }>
+											{ item.Title }
+										</a>
+										<code class="text-xs text-gray-500 block truncate mt-0.5">{ item.URL }</code>
+									</td>
+									<td class="py-3 px-3 whitespace-nowrap">
+										switch status {
+											case "active":
+												<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">有效</span>
+											case "expired":
+												<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600">已过期</span>
+											default:
+												<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700">已取消</span>
+										}
+									</td>
+									<td class="py-3 px-3 whitespace-nowrap">
+										if item.AccessCode != "" {
+											<code class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-semibold tracking-wider">{ item.AccessCode }</code>
+										} else {
+											<span class="text-gray-400">无</span>
+										}
+									</td>
+									<td class="py-3 px-3 whitespace-nowrap text-gray-600">
+										if item.ExpiresAt != nil {
+											{ LocalDateTime(ctx, *item.ExpiresAt) }
+										} else {
+											<span>永久有效</span>
+										}
+									</td>
+									<td class="py-3 px-3 whitespace-nowrap text-gray-600">{ item.Views }</td>
+									<td class="py-3 px-4 whitespace-nowrap text-right">
+										<div class="inline-flex items-center gap-1.5">
+											if status == "active" {
+												<a class="btn-outlined btn-primary py-1 px-2 text-xs rounded" href={ item.URL } target="_blank" rel="noopener">打开</a>
+												<button
+													type="button"
+													class="btn-outlined btn-primary py-1 px-2 text-xs rounded"
+													data-controller="clipboard"
+													data-clipboard-text-value={ item.URL }
+													data-action="clipboard#copy"
+												>复制</button>
+												<form method="post" action={ URL(ctx, "/bookmarks/shares/revoke") } class="inline">
+													<input type="hidden" name="code" value={ item.Code }/>
+													<button type="submit" class="btn-outlined btn-danger py-1 px-2 text-xs rounded">取消分享</button>
+												</form>
+											} else {
+												<form method="post" action={ URL(ctx, "/bookmarks/shares/delete") } class="inline">
+													<input type="hidden" name="code" value={ item.Code }/>
+													<button type="submit" class="btn-outlined py-1 px-2 text-xs rounded text-gray-600">删除记录</button>
+												</form>
+											}
+										</div>
+									</td>
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			}
+		</div>
+	}
+}

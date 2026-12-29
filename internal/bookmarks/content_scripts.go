@@ -29,11 +29,21 @@ func (r contentScriptRegistry) get(name string) *contentscripts.Program {
 
 var contentScripts = contentScriptRegistry{}
 
-// LoadContentScripts finds the user content scripts, compile them and keep
-// a cache of the result.
-// When a script changes, it's reloaded and replaces the previous cache entry.
+// LoadContentScripts finds the user content scripts and hot-reloadable site
+// adapters under <data_dir>/adapters, compiles them and keeps a cache.
+// When a script changes or is deleted, the cache refreshes automatically.
 func LoadContentScripts(logger *slog.Logger) []*contentscripts.Program {
-	for _, root := range configs.Config.Extractor.ContentScripts {
+	adaptersMu.Lock()
+	defer adaptersMu.Unlock()
+
+	roots := make([]string, 0, len(configs.Config.Extractor.ContentScripts)+1)
+	if err := EnsureAdaptersDir(); err == nil {
+		roots = append(roots, AdaptersDir())
+	}
+	roots = append(roots, configs.Config.Extractor.ContentScripts...)
+
+	seen := map[string]bool{}
+	for _, root := range roots {
 		if err := func(root string) error {
 			rootFS, err := os.OpenRoot(root)
 			if err != nil {
@@ -50,6 +60,7 @@ func LoadContentScripts(logger *slog.Logger) []*contentscripts.Program {
 				}
 
 				pName := filepath.Join(root, name)
+				seen[pName] = true
 
 				info, err := x.Info()
 				if err != nil {
@@ -93,5 +104,12 @@ func LoadContentScripts(logger *slog.Logger) []*contentscripts.Program {
 		}
 	}
 
-	return contentScripts
+	// Prune disabled or deleted adapters from cache so hot-reload removes them immediately.
+	contentScripts = slices.DeleteFunc(contentScripts, func(a *contentscripts.Program) bool {
+		return !seen[a.Name]
+	})
+
+	out := make([]*contentscripts.Program, len(contentScripts))
+	copy(out, contentScripts)
+	return out
 }

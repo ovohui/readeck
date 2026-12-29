@@ -491,6 +491,7 @@ func (b *Bookmark) Delete() error {
 	}
 
 	b.RemoveFiles()
+	Shares.DeleteByBookmarkID(b.ID)
 	return nil
 }
 

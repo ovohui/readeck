@@ -1,0 +1,91 @@
+// SPDX-FileCopyrightText: © 2026 Readeck custom build
+//
+// SPDX-License-Identifier: AGPL-3.0-only
+
+package routes
+
+import (
+	"fmt"
+
+	"codeberg.org/readeck/readeck/internal/bookmarks"
+	"codeberg.org/readeck/readeck/internal/profile"
+
+	. "codeberg.org/readeck/readeck/components"
+)
+
+func humanBytes(b int64) string {
+	const (
+		KB = 1024
+		MB = 1024 * KB
+		GB = 1024 * MB
+	)
+	switch {
+	case b >= GB:
+		return fmt.Sprintf("%.2f GB", float64(b)/GB)
+	case b >= MB:
+		return fmt.Sprintf("%.2f MB", float64(b)/MB)
+	case b >= KB:
+		return fmt.Sprintf("%.1f KB", float64(b)/KB)
+	default:
+		return fmt.Sprintf("%d B", b)
+	}
+}
+
+templ (v Views) storageView(rep *bookmarks.StorageReport) {
+	{{ title := "空间清理与维护" }}
+	@PageStd(title, WithSideMenu(profile.Views{}.Menu())) {
+		<div class="max-w-4xl mx-auto space-y-6">
+			<div>
+				<h1 class="title text-h2 m-0">{ title }</h1>
+				<p class="text-sm text-gray-600 mt-1">
+					删除书签时会自动同步删除其归档压缩包（内含所有图片、视频及离线页面）与分享记录。此处可扫描并一键清理历史残留的孤儿文件、临时文件与空目录。
+				</p>
+			</div>
+
+			<div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+				<div class="rounded-xl border border-gray-200 bg-white p-4">
+					<div class="text-xs text-gray-500">总占用空间</div>
+					<div class="text-2xl font-bold mt-1">{ humanBytes(rep.TotalBytes) }</div>
+				</div>
+				<div class="rounded-xl border border-gray-200 bg-white p-4">
+					<div class="text-xs text-gray-500">有效归档（图片/视频）</div>
+					<div class="text-2xl font-bold mt-1">{ rep.ActiveZipCount } 个</div>
+					<div class="text-xs text-gray-500 mt-0.5">{ humanBytes(rep.ActiveZipBytes) }</div>
+				</div>
+				<div class="rounded-xl border border-gray-200 bg-white p-4">
+					<div class="text-xs text-gray-500">可清理孤儿/临时文件</div>
+					<div class="text-2xl font-bold mt-1 text-orange-600">{ rep.OrphanCount + rep.TempCount } 个</div>
+					<div class="text-xs text-gray-500 mt-0.5">{ humanBytes(rep.OrphanBytes + rep.TempBytes) }</div>
+				</div>
+				<div class="rounded-xl border border-gray-200 bg-white p-4">
+					<div class="text-xs text-gray-500">空目录</div>
+					<div class="text-2xl font-bold mt-1">{ rep.EmptyDirCount } 个</div>
+				</div>
+			</div>
+
+			<div class="rounded-xl border border-gray-200 bg-white p-5 space-y-4">
+				<div class="text-sm text-gray-600">
+					存储根目录：<code>{ rep.StorageRoot }</code>
+				</div>
+				if len(rep.OrphanSamples) > 0 {
+					<div class="rounded-lg bg-gray-50 border border-gray-200 p-3">
+						<div class="text-xs font-semibold text-gray-600 mb-1">孤儿文件样例（最多展示 12 个）：</div>
+						<ul class="text-xs font-mono text-gray-700 space-y-0.5">
+							for _, s := range rep.OrphanSamples {
+								<li>{ s }</li>
+							}
+						</ul>
+					</div>
+				}
+				<div class="flex flex-wrap gap-3">
+					<form method="post" action={ URL(ctx, "/bookmarks/storage/clean") } data-turbo="false">
+						<button type="submit" class="btn btn-primary py-2 px-5 rounded-lg">一键清理孤儿文件与空目录</button>
+					</form>
+					<form method="post" action={ URL(ctx, "/bookmarks/storage/refetch-covers") } data-turbo="false">
+						<button type="submit" class="btn-outlined btn-primary py-2 px-5 rounded-lg">批量补抓缺失封面的书签（最多 30 条）</button>
+					</form>
+				</div>
+			</div>
+		</div>
+	}
+}

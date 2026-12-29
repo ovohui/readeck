@@ -19,12 +19,30 @@ templ (v Views) bookmarkCover(item *dataset.Bookmark, f *coverForm) {
 		</p>
 		if img, ok := item.Resources["image"]; ok {
 			<img
-				class="block max-h-64 max-w-full mb-6 rounded-lg border border-gray-200 object-cover"
+				class="block max-h-64 max-w-full mb-3 rounded-lg border border-gray-200 object-cover"
 				src={ img.Src }
 				width={ img.Width }
 				height={ img.Height }
 				alt=""
 			/>
+			<div class="flex flex-wrap items-center gap-2 mb-6">
+				<span class="text-xs text-gray-500 mr-1">调整封面方向：</span>
+				<form method="post" action={ URL(ctx, "/bookmarks", item.ID, "rotate") } data-turbo="false" class="inline">
+					<input type="hidden" name="target" value="cover"/>
+					<input type="hidden" name="angle" value="270"/>
+					<button type="submit" class="btn-outlined btn-primary py-1 px-2.5 text-xs rounded-lg">↺ 逆时针 90°</button>
+				</form>
+				<form method="post" action={ URL(ctx, "/bookmarks", item.ID, "rotate") } data-turbo="false" class="inline">
+					<input type="hidden" name="target" value="cover"/>
+					<input type="hidden" name="angle" value="180"/>
+					<button type="submit" class="btn-outlined btn-primary py-1 px-2.5 text-xs rounded-lg">⇅ 旋转 180°</button>
+				</form>
+				<form method="post" action={ URL(ctx, "/bookmarks", item.ID, "rotate") } data-turbo="false" class="inline">
+					<input type="hidden" name="target" value="cover"/>
+					<input type="hidden" name="angle" value="90"/>
+					<button type="submit" class="btn-outlined btn-primary py-1 px-2.5 text-xs rounded-lg">↻ 顺时针 90°</button>
+				</form>
+			</div>
 		}
 		<form
 			method="post"

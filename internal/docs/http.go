@@ -102,9 +102,9 @@ func SetupRoutes(s *server.Server) {
 		server.WithPermission("system", "read"),
 	).Get("/about", handler.serveAbout)
 
-	// Documentation
-	docHandler.With(server.WithPermission("docs", "read")).Get("/", handler.localeRedirect)
-	docHandler.With(server.WithPermission("docs", "read")).Get("/{path}", handler.localeRedirect)
+	// Documentation / System Status Dashboard (fixes Windows backslash path issue and serves rich info)
+	docHandler.With(server.WithPermission("docs", "read")).Get("/", handler.serveSystemStatus)
+	docHandler.With(server.WithPermission("docs", "read")).Get("/{path}", handler.serveSystemStatus)
 
 	// API documentation
 	docHandler.With(
@@ -158,7 +158,7 @@ func (h *helpHandlers) getSection(r *http.Request) (*docs.Section, string) {
 func (h *helpHandlers) serveDocument(w http.ResponseWriter, r *http.Request) {
 	f, _ := r.Context().Value(ctxFileKey{}).(*docs.File)
 
-	fd, err := docs.Files.Open(f.File)
+	fd, err := docs.Files.Open(strings.ReplaceAll(f.File, "\\", "/"))
 	if err != nil {
 		server.Err(w, r, err)
 		return
@@ -190,7 +190,7 @@ func (h *helpHandlers) serveDocument(w http.ResponseWriter, r *http.Request) {
 
 func (h *helpHandlers) serveStatic(w http.ResponseWriter, r *http.Request) {
 	f, _ := r.Context().Value(ctxFileKey{}).(*docs.File)
-	fd, err := docs.Files.Open(f.File)
+	fd, err := docs.Files.Open(strings.ReplaceAll(f.File, "\\", "/"))
 	if err != nil {
 		server.Err(w, r, err)
 		return
@@ -198,6 +198,25 @@ func (h *helpHandlers) serveStatic(w http.ResponseWriter, r *http.Request) {
 	defer fd.Close()
 
 	http.ServeContent(w, r, f.File, time.Time{}, fd)
+}
+
+func (h *helpHandlers) serveSystemStatus(w http.ResponseWriter, r *http.Request) {
+	dbSize := "0 B"
+	if v, err := db.Driver().DiskUsage(); err == nil {
+		dbSize = fmt.Sprintf("%.2f MB", float64(v)/(1024*1024))
+	}
+	diskSize := "0 B"
+	if v, err := bookmarks.Bookmarks.DiskUsage(nil); err == nil {
+		diskSize = fmt.Sprintf("%.2f MB", float64(v)/(1024*1024))
+	}
+	st := collectSystemStats(
+		configs.Version(),
+		configs.BuildTime().Format("2006-01-02 15:04:05"),
+		dbSize,
+		diskSize,
+		bookmarks.StoragePath(),
+	)
+	server.RenderComponent(w, r, http.StatusOK, Views{}.systemStatus(st))
 }
 
 func (h *helpHandlers) localeRedirect(w http.ResponseWriter, r *http.Request) {

@@ -52,16 +52,25 @@ templ (c SidebarComponent) aiPanel(b *dataset.Bookmark) {
 		<p class="text-sm text-gray-600">
 			{ L(ctx).Gettext("Summarize the article, or let AI remove ads, navigation and extra links.") }
 		</p>
+		<div class="flex flex-wrap gap-1.5 mt-2">
+			<button type="button" class="px-2 py-0.5 text-xs rounded-full border border-gray-200 bg-gray-50 hover:bg-gray-100" data-prompt="请用 3-5 条要点提炼这篇文章的核心内容。" data-mode="chat" data-action="bookmark-ai#quickPrompt">核心要点</button>
+			<button type="button" class="px-2 py-0.5 text-xs rounded-full border border-gray-200 bg-gray-50 hover:bg-gray-100" data-prompt="用通俗易懂的语言概括这篇文章，并说明适合谁看。" data-mode="chat" data-action="bookmark-ai#quickPrompt">通俗总结</button>
+			<button type="button" class="px-2 py-0.5 text-xs rounded-full border border-gray-200 bg-gray-50 hover:bg-gray-100" data-prompt="从文章中提取可执行的步骤、建议或行动清单。" data-mode="chat" data-action="bookmark-ai#quickPrompt">行动清单</button>
+			<button type="button" class="px-2 py-0.5 text-xs rounded-full border border-gray-200 bg-gray-50 hover:bg-gray-100" data-prompt="保留所有图片、视频与标题层级，删除广告和无关链接。" data-mode="clean" data-action="bookmark-ai#quickPrompt">净排图文</button>
+		</div>
 		<textarea
 			class="form-textarea w-full mt-2"
 			rows="2"
 			data-bookmark-ai-target="instruction"
 			placeholder={ L(ctx).Gettext("Ask AI, or type an edit instruction") }
 		></textarea>
-		<label class="flex items-center gap-2 mt-2 text-sm cursor-pointer">
-			<input type="checkbox" class="form-checkbox" data-bookmark-ai-target="deep"/>
-			{ L(ctx).Gettext("Deep thinking") }
-		</label>
+		<div class="flex items-center justify-between mt-2">
+			<label class="flex items-center gap-2 text-sm cursor-pointer">
+				<input type="checkbox" class="form-checkbox" data-bookmark-ai-target="deep"/>
+				{ L(ctx).Gettext("Deep thinking") }
+			</label>
+			<button type="button" class="text-xs text-gray-500 hover:text-gray-800" data-action="bookmark-ai#clearChat">清空对话</button>
+		</div>
 		<div class="flex flex-wrap gap-2 mt-2">
 			<button type="button" class="btn-outlined btn-primary py-1" data-action="bookmark-ai#summary">
 				{ L(ctx).Gettext("Summarize") }
@@ -77,7 +86,7 @@ templ (c SidebarComponent) aiPanel(b *dataset.Bookmark) {
 			</button>
 		</div>
 		<p class="mt-2 text-sm" data-bookmark-ai-target="status"></p>
-		<div class="mt-2 text-sm whitespace-pre-wrap" data-bookmark-ai-target="result"></div>
+		<div class="mt-2 text-sm" data-bookmark-ai-target="result"></div>
 		<form class="bookmark-cover-form" action={ URL(ctx, "/bookmarks", b.ID, "cover") } method="post" data-turbo="false">
 			<p class="text-sm font-semibold mt-4">{ L(ctx).Gettext("Cover image") }</p>
 			<input class="form-input w-full mt-1" type="url" name="cover_url" placeholder={ L(ctx).Gettext("Paste an image URL") } data-bookmark-ai-target="cover"/>
@@ -241,6 +250,16 @@ templ (c SidebarComponent) actions(b *dataset.Bookmark) {
 							>
 								@Icon("o-pencil")
 							</a>
+						}
+						if HasPermission(ctx, "bookmarks", "write") {
+							<button
+								type="submit"
+								formaction={ URL(ctx, "/bookmarks", b.ID, "refetch") }
+								title="重新抓取内容与封面"
+								class="btn-outlined btn-primary"
+							>
+								@Icon("o-sync")
+							</button>
 						}
 						<button
 							type="button"

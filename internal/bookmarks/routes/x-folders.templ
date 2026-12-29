@@ -12,74 +12,124 @@ import (
 
 templ (v Views) folderList(tree []*bookmarks.FolderNode) {
 	@Page(L(ctx).Gettext("Folders"), WithSideMenu(v.menu())) {
-		<div class="folder-page" data-controller="folder-browser" data-folder-browser-url-value={ URL(ctx, "/api/bookmarks") }>
-			<aside class="folder-sidebar">
-				<header class="folder-sidebar-head">
-					<div>
-						<h1>{ L(ctx).Gettext("Folders") }</h1>
-						<p>{ L(ctx).Gettext("Organize bookmarks into nested folders.") }</p>
-					</div>
-				</header>
-
-				<details class="folder-create">
-					<summary>@Icon("o-plus") { L(ctx).Gettext("New folder") }</summary>
-					<form action={ URL(ctx, "/bookmarks/folders") } method="post">
-						<label class="field">
-							<span class="field--label">{ L(ctx).Gettext("Name") }</span>
-							<input class="form-input" type="text" name="name" required maxlength="128"/>
-						</label>
-						<label class="field">
-							<span class="field--label">{ L(ctx).Gettext("Parent folder") }</span>
-							<select class="form-select" name="parent_id">
-								<option value="">{ L(ctx).Gettext("Root") }</option>
-								for _, n := range folderOptions(ctx) {
-									<option value={ strconv.Itoa(n.ID) }>{ folderIndent(n.Depth) + n.Name }</option>
-								}
-							</select>
-						</label>
-						<button class="btn btn-primary w-full" type="submit">{ L(ctx).Gettext("Create folder") }</button>
-					</form>
-				</details>
-
-				<nav class="folder-nav" aria-label={ L(ctx).Gettext("Folders") }>
-					<a class="folder-nav--item is-active" href="?folder=0" data-action="folder-browser#select" data-folder-browser-id-param="0" data-folder-browser-name-param={ L(ctx).Gettext("All bookmarks") }>
-						<span class="folder-nav--icon">@Icon("o-collection")</span>
-						<span class="folder-nav--name">{ L(ctx).Gettext("All bookmarks") }</span>
-					</a>
-					for _, n := range tree {
-						@folderNavLink(n)
-					}
-				</nav>
-
-				<a class="folder-manage-link" href={ URL(ctx, "/bookmarks/folders/manage") }>
-					@Icon("o-menu-dots")
-					{ L(ctx).Gettext("Manage folders") }
-				</a>
-			</aside>
-
-			<section class="folder-main">
-				<header class="folder-main-head">
-					<div>
-						<h2 data-folder-browser-target="title">{ L(ctx).Gettext("All bookmarks") }</h2>
-						<p data-folder-browser-target="count"></p>
-					</div>
-					<a class="btn-outlined btn-primary" href={ URL(ctx, "/bookmarks") }>
-						{ L(ctx).Gettext("Open full list") }
-					</a>
-				</header>
-				<div class="folder-bookmarks" data-folder-browser-target="list">
-					<div class="folder-loading">{ L(ctx).Gettext("Loading bookmarks…") }</div>
+		<div
+			class="win-explorer"
+			data-controller="folder-browser"
+			data-folder-browser-bookmarks-url-value={ URL(ctx, "/api/bookmarks") }
+			data-folder-browser-folders-url-value={ URL(ctx, "/api/bookmarks/folders") }
+		>
+			<header class="win-explorer--toolbar">
+				<div class="win-explorer--nav">
+					<button
+						type="button"
+						class="win-explorer--up-btn"
+						title="返回上一级"
+						data-folder-browser-target="upBtn"
+						data-action="folder-browser#goUp"
+						disabled
+					>
+						↑ 上一级
+					</button>
+					<nav class="win-explorer--breadcrumbs" data-folder-browser-target="breadcrumbs" aria-label="文件夹路径"></nav>
 				</div>
+				<div class="win-explorer--actions">
+					<button type="button" class="btn btn-primary py-1.5 px-3 text-sm rounded-lg" data-action="folder-browser#openCreateModal">
+						@Icon("o-plus")
+						{ " 新建文件夹" }
+					</button>
+					<button
+						type="button"
+						class="btn-outlined btn-primary py-1.5 px-3 text-sm rounded-lg"
+						data-folder-browser-target="addBookmarksBtn"
+						data-action="folder-browser#openAddBookmarksModal"
+					>
+						+ 添加书签
+					</button>
+					<div class="win-explorer--view-switch" role="group" aria-label="排列方式">
+						<button
+							type="button"
+							class="is-active"
+							data-folder-browser-target="gridBtn"
+							data-action="folder-browser#setGridView"
+							title="文件夹图标排列"
+						>
+							图标
+						</button>
+						<button
+							type="button"
+							data-folder-browser-target="detailBtn"
+							data-action="folder-browser#setDetailView"
+							title="详细信息排列"
+						>
+							详细信息
+						</button>
+					</div>
+				</div>
+			</header>
+
+			<div class="win-explorer--statusbar">
+				<span data-folder-browser-target="statusText">正在加载…</span>
+				<span class="win-explorer--hint">提示：可直接拖拽书签到文件夹；在文件夹上右键或点击右上角「⋯」可编辑封面、名称与加密隐藏。</span>
+			</div>
+
+			<section class="win-explorer--stage" data-folder-browser-target="stage">
+				<div class="folder-loading">正在加载文件夹与书签…</div>
 			</section>
+
+			<div class="win-ctx-menu" data-folder-browser-target="ctxMenu" hidden></div>
+
+			<dialog class="win-modal" data-folder-browser-target="editDialog">
+				<form method="dialog" class="win-modal--box" data-action="submit->folder-browser#submitEditForm">
+					<header class="win-modal--head">
+						<h3 data-folder-browser-target="editTitle">编辑文件夹</h3>
+						<button type="button" class="win-modal--close" data-action="folder-browser#closeEditModal">×</button>
+					</header>
+					<div class="win-modal--body" data-folder-browser-target="editBody"></div>
+					<footer class="win-modal--foot">
+						<button type="button" class="btn-outlined py-1.5 px-4 rounded-lg" data-action="folder-browser#closeEditModal">取消</button>
+						<button type="submit" class="btn btn-primary py-1.5 px-5 rounded-lg">保存</button>
+					</footer>
+				</form>
+			</dialog>
+
+			<dialog class="win-modal win-modal--wide" data-folder-browser-target="pickerDialog">
+				<div class="win-modal--box">
+					<header class="win-modal--head">
+						<h3 data-folder-browser-target="pickerTitle">添加书签到文件夹</h3>
+						<button type="button" class="win-modal--close" data-action="folder-browser#closePickerModal">×</button>
+					</header>
+					<div class="win-modal--body">
+						<div class="flex gap-2 mb-3">
+							<input
+								type="search"
+								class="form-input flex-1"
+								placeholder="搜索书签标题、网站或正文…"
+								data-folder-browser-target="pickerSearch"
+								data-action="input->folder-browser#searchPickerBookmarks"
+							/>
+						</div>
+						<div class="win-picker--list" data-folder-browser-target="pickerList"></div>
+					</div>
+					<footer class="win-modal--foot">
+						<span class="text-xs text-gray-500 mr-auto" data-folder-browser-target="pickerCount">已选 0 项</span>
+						<button type="button" class="btn-outlined py-1.5 px-4 rounded-lg" data-action="folder-browser#closePickerModal">取消</button>
+						<button type="button" class="btn btn-primary py-1.5 px-5 rounded-lg" data-action="folder-browser#confirmAddBookmarks">添加到此文件夹</button>
+					</footer>
+				</div>
+			</dialog>
 		</div>
 	}
 }
 
-
 templ (v Views) folderManage(tree []*bookmarks.FolderNode) {
 	@PageStd(L(ctx).Gettext("Folder settings"), WithSideMenu(profile.Views{}.Menu())) {
-		<h1 class="title text-h2">{ L(ctx).Gettext("Folder settings") }</h1>
-		<p class="my-4 text-gray-700">{ L(ctx).Gettext("Create folders, rename them, or lock folders with a password.") }</p>
+		<div class="flex items-center justify-between gap-4 mb-4">
+			<div>
+				<h1 class="title text-h2 m-0">{ L(ctx).Gettext("Folder settings") }</h1>
+				<p class="mt-1 text-sm text-gray-600">{ L(ctx).Gettext("Create folders, rename them, or lock folders with a password.") }</p>
+			</div>
+			<a class="btn btn-primary py-1.5 px-4 rounded-lg text-sm" href={ URL(ctx, "/bookmarks/folders") }>打开文件管理器视图</a>
+		</div>
 		<div class="folder-manage-page">
 			<section class="folder-manage-card">
 				<h2>{ L(ctx).Gettext("New folder") }</h2>
@@ -117,29 +167,10 @@ templ (v Views) folderManage(tree []*bookmarks.FolderNode) {
 	}
 }
 
-templ folderNavLink(n *bookmarks.FolderNode) {
-	<a
-		class="folder-nav--item"
-		href={ "?folder=" + strconv.Itoa(n.ID) }
-		data-action="folder-browser#select"
-		data-folder-browser-id-param={ strconv.Itoa(n.ID) }
-		data-folder-browser-name-param={ n.Name }
-	>
-		<span class="folder-nav--icon">@Icon("o-collection")</span>
-		<span class="folder-nav--name">{ n.Name }</span>
-		if len(n.Children) > 0 {
-			<span class="folder-nav--count">{ strconv.Itoa(len(n.Children)) }</span>
-		}
-	</a>
-	for _, c := range n.Children {
-		@folderNavLink(c)
-	}
-}
-
 templ folderNode(n *bookmarks.FolderNode) {
 	<li class="folder-tree--item">
 		<div class="folder-tree--row">
-			<a class="link font-semibold" href={ string(URL(ctx, "/bookmarks")) + "?bf=1&folder=" + strconv.Itoa(n.ID) }>
+			<a class="link font-semibold" href={ string(URL(ctx, "/bookmarks/folders")) + "?folder=" + strconv.Itoa(n.ID) }>
 				{ n.Name }
 			</a>
 			<span class="text-gray-500 text-sm">{ strconv.Itoa(len(n.Children)) } { L(ctx).Gettext("subfolders") }</span>

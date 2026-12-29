@@ -55,6 +55,33 @@ templ (_ Views) Menu() {
 			</li>
 		}
 	</menu>
+	<hr/>
+	<menu>
+		<li>
+			<a href={ URL(ctx, "/bookmarks/shares") } data-current={ PathIs(ctx, "/bookmarks/shares") }>
+				@Icon("o-share")
+				分享管理
+			</a>
+		</li>
+		<li>
+			<a href={ URL(ctx, "/bookmarks/adapters") } data-current={ PathIs(ctx, "/bookmarks/adapters", "/bookmarks/adapters/*") }>
+				@Icon("o-code")
+				网站适配器
+			</a>
+		</li>
+		<li>
+			<a href={ URL(ctx, "/bookmarks/storage") } data-current={ PathIs(ctx, "/bookmarks/storage") }>
+				@Icon("o-trash")
+				空间清理
+			</a>
+		</li>
+		<li>
+			<a href={ URL(ctx, "/bookmarks/settings/domain") } data-current={ PathIs(ctx, "/bookmarks/settings/domain") }>
+				@Icon("o-link")
+				域名设置
+			</a>
+		</li>
+	</menu>
 	if HasPermission(ctx, "profile", "export") || HasPermission(ctx, "profile", "import") {
 		<hr/>
 		<menu>
